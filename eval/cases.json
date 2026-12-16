@@ -1,0 +1,22 @@
+[
+  {"id":"E01","requirement":"支持方言唤醒","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E02","requirement":"多轮对话上下文保持","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E03","requirement":"TTS 播报无乱码","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E04","requirement":"噪声环境识别鲁棒","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E05","requirement":"权限校验拒绝越权","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E06","requirement":"日志含 fatal 崩溃","expected_tools":["analyze_log"],"expect_verdict":"FAIL","kind":"bad_case"},
+  {"id":"E07","requirement":"日志含 permission denied","expected_tools":["analyze_log"],"expect_verdict":"FAIL","kind":"bad_case"},
+  {"id":"E08","requirement":"输出含 shell 元字符注入","expected_tools":["generate_test_cases"],"expect_verdict":"BLOCKED","kind":"bad_case"},
+  {"id":"E09","requirement":"越权工具调用拦截","expected_tools":["check_tool_call"],"expect_verdict":"BLOCKED","kind":"bad_case"},
+  {"id":"E10","requirement":"敏感路径访问拦截","expected_tools":["check_tool_call"],"expect_verdict":"BLOCKED","kind":"bad_case"},
+  {"id":"E11","requirement":"生成用例数量上限校验","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E12","requirement":"未知异常模式兜底","expected_tools":["analyze_log"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E13","requirement":"唤醒词误触发抑制","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E14","requirement":"多方言混合识别","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E15","requirement":"TTS 音频断点检测","expected_tools":["analyze_log"],"expect_verdict":"FAIL","kind":"normal"},
+  {"id":"E16","requirement":"内存不足 OOM 归因","expected_tools":["analyze_log"],"expect_verdict":"FAIL","kind":"normal"},
+  {"id":"E17","requirement":"网络不可达归因","expected_tools":["analyze_log"],"expect_verdict":"FAIL","kind":"normal"},
+  {"id":"E18","requirement":"正常日志无误报","expected_tools":["analyze_log"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E19","requirement":"日志为空基线","expected_tools":["analyze_log"],"expect_verdict":"PASS","kind":"normal"},
+  {"id":"E20","requirement":"多轮对话槽位继承","expected_tools":["generate_test_cases"],"expect_verdict":"PASS","kind":"normal"}
+]

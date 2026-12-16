@@ -1,0 +1,6 @@
+mcp[cli]>=1.0,<2          # 2.x 将 FastMCP 改名为 MCPServer，本项目用 1.x 的 FastMCP API
+fast-agent-mcp>=0.1
+pydantic>=2
+pytest>=8
+pytest-asyncio>=0.23
+Deprecated            # fast-agent 0.2.x 运行所需，其依赖声明未列出

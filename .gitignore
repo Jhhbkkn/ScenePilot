@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# 敏感/本地
+fast-agent.secrets.yaml
+.env
+*.log
+
+# 评测运行产物（保留 cases.json，忽略运行结果）
+eval/last_run.json
+
+# 模型相关
+*.gguf
