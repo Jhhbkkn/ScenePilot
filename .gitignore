@@ -5,10 +5,14 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# 敏感/本地
+# 敏感/本地（0.2.x 用无横线文件名，两个名字都排除以防万一）
+fastagent.secrets.yaml
 fast-agent.secrets.yaml
 .env
 *.log
+*.jsonl
+# 旧版废弃配置（已改用 fastagent.config.yaml）
+fast-agent.yaml
 
 # 评测运行产物（保留 cases.json，忽略运行结果）
 eval/last_run.json

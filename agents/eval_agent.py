@@ -66,7 +66,8 @@ async def main() -> None:
             f"需求：{args.requirement}\n"
             "请生成用例；随后分析以下运行日志并给出判定：\n" + SAMPLE_LOG
         )
-        result = await agent.eval_pipeline.generate(req)
+        result = await agent.eval_pipeline(req)
+        print("\n=== 模型判定结果 ===")
         print(result)
 
 
