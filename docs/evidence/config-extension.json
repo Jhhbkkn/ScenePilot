@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "mode": "offline",
+  "config_id": "document_reviewer",
+  "config_version": "2b119f9c16da524140b1f9fe57756c1e021ec15b818c3b87fbb4680b06eff787",
+  "tools": [
+    "read_skill",
+    "search_documents"
+  ],
+  "core_unchanged": true
+}

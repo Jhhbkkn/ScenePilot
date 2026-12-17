@@ -1,96 +1,84 @@
-# fast-agent 二开：MCP 原生评测 Agent
+# Task Desk · 通用任务助手
 
-> 个人二开 / 扩展项目（基于 [fast-agent](https://fast-agent.ai)），非原创框架。
-> 目标：把"端侧评测经历"抽象成可演示、可追问的 **MCP 原生 Agent 工程 + 评测 + 安全** 证据。
-> 全部数据为公开/合成场景，**不含任何公司或内部数据**。
+基于 [fast-agent](https://github.com/evalstate/fast-agent) 的个人二开项目。用户上传资料、提出目标，助手检索依据、分析表格，通过受控 MCP 工具生成报告和待确认的业务记录。知识检索、数据分析、任务执行三个 Agent 可以独立选择，也可以由主助手调用。
 
-架构图与关键取舍见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+重点扩展是任务运行底座、资料与版本管理、Prompt/Skill 装配、确认与恢复、Trace、独立评测和 Bad Case 回流。上游提供模型接入能力；本项目通过 MCP SDK 连接私有 stdio 工具服务。原有两工具评测演示保留为历史示例，业务入口已经迁移到 `assistant_app`。
 
-## 能力一览
+## 本地运行
 
-- 模型接入：OpenAI 兼容端点（当前用中转站 `gpt-6-sol`，也支持 LM Studio 等本地端点），经 fast-agent `generic` provider 接入。
-- 自建 MCP Server（FastMCP / stdio）：
-  - `generate_test_cases` → 实际工具名 `generate_test_cases`：需求文本 → 结构化用例 JSON。
-  - `analyze_log`：日志文本 → 异常分类 + 证据行号。
-- Skill/Plugin 编排：`agents/eval_agent.py` 串联"生成 → 执行 → 日志归因 → 结果判定"。
-- 安全层：工具 allowlist + 敏感命令/路径拦截 + Prompt Injection 载体扫描。
-- 评测：20 条合成用例（含 5 条 Bad Case）+ 离线回归脚本 + trace 记录。
-- 端到端 trace 样例：[eval/e2e_trace.template.md](eval/e2e_trace.template.md)。
+使用 Python 3.13，在 PowerShell 执行：
 
-## 目录结构
-
-```
-fast-agent/
-├── fastagent.config.yaml     # 配置：generic provider + stdio MCP（0.2.x 文件名）
-├── fastagent.secrets.yaml    # API Key（.gitignore 排除，不入库）
-├── agents/eval_agent.py      # 编排层（Skill）
-├── mcp_server/server.py      # 自建 MCP Server（2 tools）
-├── security/policy.py        # 安全策略
-├── eval/
-│   ├── cases.json            # 20 条合成评测集
-│   ├── run_eval.py           # 离线评测脚本
-│   ├── last_run.json         # 最近运行结果（生成，.gitignore 排除）
-│   └── e2e_trace.template.md # 端到端 trace 样例
-├── tests/                    # pytest 单元测试
-├── docs/ARCHITECTURE.md      # 架构图与取舍
-├── docs/面试问答.md          # 10 个面试问答
-└── requirements.txt
+```powershell
+python -m venv .venv-workbench
+.venv-workbench/Scripts/python.exe -m pip install -r requirements.lock
+.venv-workbench/Scripts/python.exe -m assistant_app serve
 ```
 
-## 快速开始
+打开 <http://127.0.0.1:8765>，点击“导入演示资料”，选择示例任务即可体验。接口文档在 <http://127.0.0.1:8765/docs>。默认离线固定流程无需模型密钥；模型规划模式使用 `fastagent.config.yaml` 中的实际端点。
 
-### 0. 前置
-- Python 3.12+（本机 3.13 已验证）
-- 一个 OpenAI 兼容端点与模型（本机当前用中转站 `gpt-6-sol`）
+密钥使用被 Git 忽略的 `fastagent.secrets.yaml`：
 
-### 1. 安装依赖
-```bash
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
+```yaml
+generic:
+  api_key: "YOUR_KEY"
 ```
 
-### 2. 配置模型
-在 `fastagent.config.yaml` 配 `generic` provider 的 `base_url`，在 `fastagent.secrets.yaml` 放 `generic.api_key`。模型用 `generic.<model-id>`。
+也可设置 `GENERIC_API_KEY`，并修改配置中的 `generic.base_url`、`default_model`。`TASK_DESK_MODEL` 可覆盖模型名；`TASK_DESK_MODEL_CONFIG` 指定配置文件。旧版本不展开 YAML 内的 `${ENV_VAR}`，不要把环境变量占位符当成实际密钥。
 
-### 3. 离线验证（无需模型）
-```bash
-.venv/Scripts/python.exe -m pytest -q                    # 单元测试
-.venv/Scripts/python.exe eval/run_eval.py                # 20 条评测
-.venv/Scripts/python.exe agents/eval_agent.py --dry-run  # 纯工具链路
+## 已实现的闭环
+
+| 入口 | 能力 |
+|---|---|
+| 任务工作台 | 任务历史、状态、补充信息、草稿编辑与确认、取消、失败恢复、报告/图表下载、Trace |
+| 资料与数据 | MD/TXT、文本 PDF、CSV/JSON；解析预览、去重、版本、原始文件、列类型与缺失值概况 |
+| 业务助手 | 主助手 + 三个专长 Agent；角色 Prompt、按需读取的 SKILL.md、工具白名单、输出约定、资料范围 |
+| 评测与回归 | 独立输入与参考断言、隔离前置数据、分类结果、版本比较、人工审核 Bad Case、可选独立模型评分 |
+| 工具与可靠性 | 8 个受控 MCP 工具；本地业务 API；草稿哈希确认、原子幂等写入、检查点、重启后中断恢复 |
+
+模型模式由 fast-agent 分别创建主助手与专长 Agent，选择结构化动作，再交给应用执行工具。离线模式是确定性演示，不具有自然语言规划能力，也不代表模型协作效果。
+
+默认关键词检索包含中文二元切词与来源引用。可配置 OpenAI 兼容 embedding 接口启用混合检索；索引/调用失败会明确记录关键词回退。当前没有配置真实 embedding 端点，不能宣称已验证向量召回质量。详见 [配置与业务扩展](docs/EXTENDING.md)。
+
+## 命令行演示与验证
+
+```powershell
+# 真实 stdio MCP；本地示例记录的确认后写入
+.venv-workbench/Scripts/python.exe -X utf8 -m assistant_app --data var/demo demo --record --approve
+
+# 40 条独立工具/任务样例，不调用模型
+.venv-workbench/Scripts/python.exe -X utf8 -m assistant_app --data var/regression eval
+
+# 真实模型任务（筛掉工具单测样例；会调用模型）
+.venv-workbench/Scripts/python.exe -X utf8 -m assistant_app --data var/model-eval eval --mode model
+
+.venv-workbench/Scripts/python.exe -m pytest -q
 ```
 
-### 4. 端到端（需模型端点可用）
-```bash
-.venv/Scripts/python.exe agents/eval_agent.py --requirement "支持方言唤醒与多轮对话"
+运行产物位于指定数据目录的 `reports/`。回归断言失败退出码为 1。`eval/run_eval.py` 已改为新评测入口，旧 `eval/cases.json` 只作历史材料，不再根据预期标签生成输入。
+
+`eval --split development/heldout` 可分别运行 30/10 条公开子集；保留子集不是隐藏测试。`--llm-judge` 额外调用无工具的评分 Agent，评分和确定性断言分别展示，模型评分不能把断言失败改成通过。真实模型用量暂未由适配层可靠获取，保留 `null`。
+
+## 部署与边界
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
 ```
 
-## 版本兼容踩坑（面试可讲）
+容器使用命名卷保存数据，默认只绑定本机。密钥通过 `.env` 的 `GENERIC_API_KEY` 注入；secrets 文件不进入镜像。修改宿主机配置后需要重建镜像。当前机器未安装 Docker，容器构建和 Linux 验证已配置到 CI，尚未在本机执行。
 
-| 坑 | 现象 | 解法 |
-|---|---|---|
-| 配置文件名 | 写成 `fast-agent.yaml` 不生效，generic 落到默认 ollama | 0.2.x 用 `fastagent.config.yaml` / `fastagent.secrets.yaml`（无横线） |
-| mcp 2.x | `ModuleNotFoundError: mcp.server.fastmcp` | 锁 `mcp>=1.8,<2` |
-| mcp 1.30 + fast-agent 0.2.25 | `send_request() got unexpected keyword 'progress_callback'` | 已打本地补丁（见"已知限制"） |
-| Python 3.13 + anthropic | `TypeError: Cannot instantiate typing.Union` | 用 generic provider 走 OpenAI 路径，避开 anthropic 转换器 |
-| 包名 | `import fast_agent` 失败 | 0.2.x 包名是 `mcp_agent`；另需手动装 `Deprecated` |
+服务按单实例、单用户设计，SQLite WAL + 单 worker，默认两条并发任务、最多 30 条排队/执行任务；fast-agent 0.2.x 模型会话在进程内串行。任务超时默认 300 秒，可用 `TASK_DESK_TASK_TIMEOUT` 调整。同一数据目录不能同时启动 CLI 和 API 实例。
 
-## 安全说明
+`TASK_DESK_TOKEN` 启用 Bearer Token。`X-Workspace` 是同一用户的数据分组，不是多租户认证或企业权限系统。首版只处理用户选中的资料快照和已注册工具，不提供 shell、浏览器、任意代码/SQL 或任意 URL 调用。外部公司 API 需要明确接口和凭据后另写连接器；当前业务写入落在本地示例服务。
 
-- 仓库不含密钥、不含公司数据；合成样例全部来自公开场景抽象。
-- `fastagent.secrets.yaml` 与 `.env` 已在 `.gitignore` 中排除。
-- 安全策略位于 `security/policy.py`，可独立测试，拒绝原因可写入 trace。
+默认单文件 2 MiB、表格 20,000 行、PDF 200 页；扫描 PDF 需另做 OCR。业务日志中的分号或命令文本仅作为数据分析，权限依赖工具白名单、结构校验和资源检查。提示词约束或正则扫描不能保证彻底消除提示注入。
 
-## 已知限制
+## 代码与说明
 
-- **`progress_callback` 补丁未入库**：修补的是 site-packages 里的 `mcp_agent/mcp/mcp_agent_client_session.py`（override 的 `send_request` 加 `**kwargs` 透传给 mcp 1.30）。重建环境后需重新打，或升级 fast-agent 到已修复版本。补丁细节见 `docs/ARCHITECTURE.md`。
-- 端到端 trace 目前是单次运行的文本留档；结构化自动 trace 落盘是后续迭代项。
+- [架构与执行约束](docs/ARCHITECTURE.md)
+- [三分钟演示与 API 用法](docs/DEMO.md)
+- [配置、检索与业务 Agent 扩展](docs/EXTENDING.md)
+- [验证记录与证据](docs/VALIDATION.md)
+- [面试问答与简历表述](docs/面试问答.md)
 
-## 项目状态
-
-- [x] MCP Server 2 个工具 + JSON Schema
-- [x] Skill 编排链路（端到端跑通，gpt-6-sol）
-- [x] 安全策略（allowlist / 敏感拦截）
-- [x] 20 条合成评测集 + 离线脚本（20/20）
-- [x] 架构图 + 单元测试（13/13）
-- [x] 端到端 trace 样例
-- [ ] 3 分钟 demo 录屏（需本地录屏）
+`assistant_app/` 是产品和运行时，`capabilities/` 是 Prompt/Skill/业务配置，`demo/` 是合成资料，`eval/assistant_cases.json` 是独立回归集，`tests/` 覆盖协议、权限、确认、故障恢复和评分隔离。运行数据、密钥和日志均不入库。

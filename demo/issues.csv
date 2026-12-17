@@ -1,0 +1,7 @@
+id,category,status,duration
+I-001,permission,open,15
+I-002,timeout,closed,30
+I-003,permission,closed,20
+I-004,network,open,10
+I-005,timeout,open,
+I-006,permission,open,5

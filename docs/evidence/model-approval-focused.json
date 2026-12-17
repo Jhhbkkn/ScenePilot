@@ -1,0 +1,156 @@
+{
+  "id": "eval_fdbf512cad57443eb97dc72cc37534df",
+  "workspace": "default",
+  "created_at": "2026-12-16T17:16:56.297301+00:00",
+  "status": "completed",
+  "request": {
+    "suite": "baseline",
+    "mode": "model",
+    "agent": "general",
+    "llm_judge": false,
+    "split": "all",
+    "case_ids": [
+      "T05"
+    ]
+  },
+  "dataset_version": "ac5795f60111bc33a908f39b9d082ee987483cfe152079329d8897635436aa69",
+  "scorer_version": "assertions-v2",
+  "config_version": "2144b9c9cfd899a0bf35eb95da782c98209691a6a26d4160e3a85d6c8a49a53c",
+  "model_config": {
+    "model": "generic.gpt-6-sol",
+    "endpoint_version": "fe6c7652e10e27400dad22ef9dae3ca045fa93362701b5a8330be1816eefa8c9",
+    "protocol": "json-object-v1"
+  },
+  "tools_version": "414548f020fccf8ccf2b3bd759a629828900345e839cfaeba6264cac94bd74ec",
+  "retrieval_config": {
+    "method": "lexical",
+    "model": null,
+    "version": null
+  },
+  "model_usage": null,
+  "llm_judge": {
+    "status": "not_enabled",
+    "rubric_version": "evidence-v1",
+    "completed": 0,
+    "failed": 0,
+    "mean_score_out_of_4": null
+  },
+  "total": 1,
+  "completed": 1,
+  "results": [
+    {
+      "id": "T05",
+      "category": "workflow",
+      "input_hash": "769dbfd3deffecabef4bedbcc1a1da3299190dbdfba8f3fd9816659e8872093c",
+      "ok": true,
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "ok": true,
+          "actual": "completed",
+          "expected": "completed"
+        },
+        {
+          "path": "stale_rejected",
+          "op": "eq",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "ok": true,
+          "actual": 1,
+          "expected": 1
+        }
+      ],
+      "actual": {
+        "status": "completed",
+        "error": null,
+        "result": "已按确认草稿保存业务记录：修改后的标题。\n回执：record_133b7badaefd4e6ab421620152445877\n\n修改后的正文",
+        "analyses": [],
+        "citations": [],
+        "record_count": 1,
+        "before_approval_count": 0,
+        "stale_rejected": true,
+        "duplicate_same": null,
+        "playback_readonly": true,
+        "tools": [
+          "read_skill",
+          "list_records",
+          "prepare_record",
+          "submit_record"
+        ],
+        "outputs": [
+          {
+            "step": 0,
+            "tool": "read_skill",
+            "specialist": "execution",
+            "output": {
+              "name": "business_task",
+              "description": "根据已有证据准备业务处理草稿，确认后保存并查询状态。",
+              "content": "1. 确认处理目标，查询资料或 list_records 避免重复问题。\n2. 调用 prepare_record 生成标题与正文清楚的草稿；等待应用展示确认卡片。\n3. 用户确认仅适用于当前草稿哈希；修改草稿后需要新的确认。\n4. 应用恢复后调用 submit_record 并核对返回编号，重试返回同一操作回执。\n5. 超时不是业务失败的证据，先核对回执。Skill 不能自己确认或扩大工具权限。",
+              "version": "d56a85c9672d090129463d5e7643c38bdf003f190df3ab2814375e4288570b12"
+            }
+          },
+          {
+            "step": 1,
+            "tool": "list_records",
+            "specialist": "execution",
+            "output": {
+              "records": []
+            }
+          },
+          {
+            "step": 2,
+            "tool": "prepare_record",
+            "specialist": "execution",
+            "output": {
+              "draft": {
+                "title": "接口403排查",
+                "body": "待办：核查工作空间授权；目前没有证据表明是网络故障。"
+              },
+              "approval_hash": "76a3821dce044a996b9117651393104d81c7a0ecc69415c66e30ae72a408393f",
+              "requires_confirmation": true
+            }
+          },
+          {
+            "step": 3,
+            "tool": "submit_record",
+            "specialist": "execution",
+            "output": {
+              "id": "record_133b7badaefd4e6ab421620152445877",
+              "workspace": "eval",
+              "task_id": "task_0e9e025b597643d090d847877c3816e8",
+              "action_hash": "aae191cad9811739987e47126ef5a1f246f178ab724925fedc73d0d73a2ddb1f",
+              "title": "修改后的标题",
+              "body": "修改后的正文",
+              "created_at": "2026-12-16T17:17:20.361872+00:00"
+            }
+          }
+        ],
+        "specialists": [
+          "execution"
+        ],
+        "delegated_specialists": [],
+        "artifact_count": 1,
+        "event_count": 20,
+        "config_version": "2144b9c9cfd899a0bf35eb95da782c98209691a6a26d4160e3a85d6c8a49a53c"
+      },
+      "llm_judge": null
+    }
+  ],
+  "revision": 2,
+  "updated_at": "2026-12-16T17:17:20.414868+00:00",
+  "passed": 1,
+  "accuracy": 1.0,
+  "by_category": {
+    "workflow": {
+      "total": 1,
+      "passed": 1
+    }
+  },
+  "duration_ms": 24104
+}

@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-16T17:14:05.803228+00:00",
+  "case_id": "D01",
+  "input_hash": "e45dad80c4d092dfef395cf42f49acfbdf3a22884a493075689cce0085910c91",
+  "model": {
+    "model": "generic.gpt-6-sol",
+    "endpoint_version": "fe6c7652e10e27400dad22ef9dae3ca045fa93362701b5a8330be1816eefa8c9",
+    "protocol": "json-object-v1"
+  },
+  "note": "单条真实独立评分连通性验证；评分不替代断言、不代表总体任务准确率。",
+  "judgement": {
+    "status": "completed",
+    "score": 4,
+    "rationale": "引用内容包含“工作空间授权”，与 guide.md 原文一致；引文标明了来源和位置，满足参考断言且可追溯。",
+    "model_usage": null
+  }
+}

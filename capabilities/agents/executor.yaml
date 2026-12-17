@@ -1,0 +1,7 @@
+id: executor
+name: 业务任务助手
+description: 查询示例业务状态，准备处理草稿，并在应用确认后保存。
+prompt: prompts/executor.md
+skills: [business_task]
+tools: [read_skill, prepare_record, submit_record, list_records]
+max_steps: 8

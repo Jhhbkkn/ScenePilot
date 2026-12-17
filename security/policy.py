@@ -53,11 +53,18 @@ def check_tool_call(tool_name: str, arguments: dict[str, Any] | None = None) -> 
     """对一次工具调用做策略判定。
 
     1) 工具名不在 allowlist → 拒绝（越权调用）。
-    2) 所有字符串型入参做敏感模式扫描 → 命中即拒绝（含 Prompt Injection 载体）。
+    2) 日志作为待分析数据，不按 shell 字符串执行；旧版生成指令保留保守扫描。
+       模式扫描只是启发式检查，不构成 Prompt Injection 防护保证。
     """
     reasons: list[str] = []
     if tool_name not in TOOL_ALLOWLIST:
         reasons.append(f"tool_not_allowed:{tool_name}")
+
+    if tool_name == "analyze_log":
+        args = arguments or {}
+        if set(args) != {"log"} or not isinstance(args.get("log"), str) or len(args["log"]) > 100000:
+            reasons.append("invalid_log_arguments")
+        return PolicyDecision(allowed=not reasons, reasons=reasons)
 
     for key, value in (arguments or {}).items():
         if isinstance(value, str):

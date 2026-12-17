@@ -31,9 +31,10 @@ def test_sensitive_payload_blocked(payload):
     assert d.reasons
 
 
-def test_enforce_raises():
+def test_logs_are_data_and_invalid_arguments_rejected():
+    enforce("analyze_log", {"log": "ok; wget http://x"})
     with pytest.raises(PermissionError):
-        enforce("analyze_log", {"log": "ok; wget http://x"})
+        enforce("analyze_log", {"log": "ok", "command": "wget http://x"})
 
 
 def test_nested_list_checked():

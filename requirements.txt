@@ -1,6 +1,13 @@
-mcp[cli]>=1.0,<2          # 2.x 将 FastMCP 改名为 MCPServer，本项目用 1.x 的 FastMCP API
-fast-agent-mcp>=0.1
-pydantic>=2
-pytest>=8
-pytest-asyncio>=0.23
-Deprecated            # fast-agent 0.2.x 运行所需，其依赖声明未列出
+# Application baseline; the complete resolved environment is in requirements.lock.
+fast-agent-mcp==0.2.25
+mcp==1.8.1
+fastapi==0.116.1
+uvicorn==0.35.0
+pydantic==2.11.7
+httpx==0.28.1
+PyYAML==6.0.2
+pypdf==5.9.0
+python-multipart==0.0.20
+Deprecated==1.2.18
+pytest==8.4.1
+pytest-asyncio==0.26.0

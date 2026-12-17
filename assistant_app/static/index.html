@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Task Desk · 通用任务助手</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="brand-icon">T</span><span>Task Desk<small>AGENT WORKSPACE</small></span></a>
+  <div class="nav-label">工作空间</div>
+  <nav><button class="nav-item active" data-view="tasks"><span>◈</span>任务工作台</button><button class="nav-item" data-view="data"><span>▤</span>资料与数据</button><button class="nav-item" data-view="capabilities"><span>⌘</span>能力与业务助手</button><button class="nav-item" data-view="evaluations"><span>◷</span>评测与回归</button></nav>
+  <div class="sidebar-note"><span class="live-dot"></span>受控工具执行<small>资料 · 数据分析 · MCP / API</small></div>
+  <div class="connection"><label>工作空间<input id="workspace" value="default" maxlength="64" autocomplete="off"></label><label>访问令牌（如已配置）<input id="token" type="password" autocomplete="off" placeholder="Bearer Token"></label><button id="connect" class="ghost dark">应用连接设置</button></div>
+  <div class="sidebar-footer">基于 fast-agent 二开 <span>v0.1</span></div>
+</aside>
+<main>
+  <header class="topbar"><span id="breadcrumb">工作空间 / 任务工作台</span><div><span class="local-badge">本地单用户</span><button id="load-demo" class="ghost">导入演示资料</button></div></header>
+  <section id="view-tasks" class="view active">
+    <div class="page-heading"><div><div class="eyebrow">FROM INTENT TO OUTCOME</div><h1>把目标，交给助手。</h1><p>连接资料与工具，让每一步执行都有依据。</p></div><span class="pill">MCP 原生工具链</span></div>
+    <div class="workspace-grid">
+      <div class="main-column">
+        <section class="card composer"><div class="card-heading"><h2>开始一个任务</h2><span>01 / 目标与资料</span></div>
+          <textarea id="goal" rows="4" placeholder="例如：根据产品说明回答问题，分析问题记录，并生成处理草稿。"></textarea>
+          <div class="suggestions"><button data-example="docs">查找资料依据 ↗</button><button data-example="analysis">分析表格数据 ↗</button><button data-example="workflow">生成处理草稿 ↗</button></div>
+          <div class="form-row"><label>业务助手<select id="agent"></select></label><label>运行模式<select id="mode"><option value="offline">离线演示 · 固定流程</option><option value="model">模型规划 · fast-agent</option></select></label></div>
+          <div class="asset-picker"><strong>本次使用的资料</strong><div id="asset-choices" class="asset-choices"></div></div>
+          <details><summary>分析条件与业务操作</summary><div class="form-row"><label>检索问题<input id="query" placeholder="可留空，使用任务目标"></label><label>分组列<input id="group-by" placeholder="例如 category"></label><label>数值列<input id="value-column" placeholder="例如 duration"></label></div><label>筛选条件（可选 JSON）<input id="filters" placeholder='[{"column":"status","op":"eq","value":"open"}]'></label><label class="checkbox"><input type="checkbox" id="create-record">生成处理草稿，提交前由我确认</label></details>
+          <div class="composer-footer"><small id="mode-hint">离线演示用于验证工具流程，不代表模型效果。</small><button id="submit-task" class="primary">开始执行 <span>→</span></button></div>
+        </section>
+        <section id="task-detail" class="card task-detail"><div class="empty-state"><div class="empty-icon">✧</div><h3>结果从这里开始</h3><p>提交任务后，查看进度、证据、报告与需要确认的操作。</p></div></section>
+      </div>
+      <aside class="history card"><div class="card-heading"><h2>任务记录</h2><button id="refresh-tasks" class="text-button">刷新</button></div><div id="task-list"></div></aside>
+    </div>
+  </section>
+  <section id="view-data" class="view">
+    <div class="page-heading"><div><div class="eyebrow">DATA WITH PROVENANCE</div><h1>让资料成为可用的依据。</h1><p>管理文档、表格、来源与版本。</p></div></div>
+    <section class="card upload-card"><div><h2>添加到工作空间</h2><p>MD / TXT / 文本 PDF / CSV / JSON，单个文件最多 2 MiB。重新上传同名文件会保留新版本。</p></div><label class="primary upload-label">选择文件<input id="upload" type="file" multiple accept=".md,.txt,.pdf,.csv,.json"></label></section>
+    <div id="asset-list" class="data-grid"></div><section id="asset-preview" class="card hidden"></section>
+  </section>
+  <section id="view-capabilities" class="view">
+    <div class="page-heading"><div><div class="eyebrow">ONE RUNTIME, MANY SPECIALTIES</div><h1>能力，由配置组合。</h1><p>Prompt 定义角色，Skill 描述方法，工具完成动作。权限由运行底座执行。</p></div></div><div id="config-list" class="data-grid"></div><section id="config-detail" class="card hidden"></section>
+  </section>
+  <section id="view-evaluations" class="view">
+    <div class="page-heading"><div><div class="eyebrow">MEASURE. UNDERSTAND. IMPROVE.</div><h1>用证据，验证每次迭代。</h1><p>独立输入与标注，固定前置数据，按任务验证结果。</p></div></div>
+    <section class="card"><div class="form-row"><label>数据集<select id="eval-suite"><option value="baseline">内置独立任务集</option><option value="bad_cases">已审核 Bad Case</option></select></label><label>评测类型<select id="eval-mode"><option value="tools">离线工具 / 流程</option><option value="model">真实模型任务</option></select></label><label>业务助手<select id="eval-agent"></select></label><label>样例范围<select id="eval-split"><option value="all">全部样例</option><option value="development">开发子集</option><option value="heldout">保留子集（公开）</option></select></label><button id="run-eval" class="primary">开始评测 →</button></div><label class="checkbox"><input type="checkbox" id="eval-judge">额外调用模型独立评分（产生模型调用）</label><p class="muted">评测在独立数据副本运行，业务写入与日常工作空间隔离。确定性断言与可选模型评分分别报告。</p></section>
+    <div class="eval-grid"><section class="card"><div class="card-heading"><h2>运行记录</h2><button id="refresh-evals" class="text-button">刷新</button></div><div id="eval-list"></div><div class="form-row"><select id="compare-left"></select><select id="compare-right"></select><button id="compare-evals" class="ghost">版本比较</button></div></section><section id="eval-detail" class="card"><div class="empty-state"><h3>选择一次评测运行</h3><p>查看分类结果、失败样例与版本信息。</p></div></section></div>
+    <section class="card"><div class="card-heading"><h2>Bad Case 审核</h2><button id="refresh-cases" class="text-button">刷新</button></div><p class="muted">先核对业务预期再加入回归集；参考答案不会提供给被测 Agent。</p><div id="bad-case-list"></div></section>
+  </section>
+  <div id="toast" role="status" class="toast hidden"></div>
+</main>
+<script src="/static/app.js" defer></script>
+</body></html>

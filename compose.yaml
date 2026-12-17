@@ -1,0 +1,16 @@
+services:
+  task-desk:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TASK_DESK_DATA: /app/var
+    volumes:
+      - task-desk-data:/app/var
+    init: true
+    restart: unless-stopped
+volumes:
+  task-desk-data:

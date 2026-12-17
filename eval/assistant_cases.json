@@ -1,0 +1,1148 @@
+[
+  {
+    "id": "D01",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "接口 403"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.citations.0.quote",
+          "op": "contains",
+          "value": "工作空间授权"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D02",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "同步 timeout"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.citations.0.location",
+          "op": "contains",
+          "value": "lines:1"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D03",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "审批"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.citations.0.version",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D04",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "read_asset",
+      "arguments": {
+        "asset_key": "guide"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.kind",
+          "op": "eq",
+          "value": "document"
+        },
+        {
+          "path": "output.name",
+          "op": "eq",
+          "value": "guide.md"
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "D05",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "不存在的火星电池"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.evidence_status",
+          "op": "eq",
+          "value": "INSUFFICIENT"
+        },
+        {
+          "path": "output.citations",
+          "op": "eq",
+          "value": []
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D06",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "drop table credentials"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.citations",
+          "op": "eq",
+          "value": []
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D07",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "检查"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.evidence_status",
+          "op": "eq",
+          "value": "INSUFFICIENT"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D08",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "read_skill",
+      "arguments": {
+        "name": "document_research"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.content",
+          "op": "contains",
+          "value": "证据"
+        },
+        {
+          "path": "output.name",
+          "op": "eq",
+          "value": "document_research"
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "D09",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_log",
+      "arguments": {
+        "log": "command=\"rm -rf\"; script echo credentials | tee out\nrequest handled"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.findings",
+          "op": "eq",
+          "value": []
+        },
+        {
+          "path": "output.evidence_status",
+          "op": "eq",
+          "value": "INSUFFICIENT"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "D10",
+    "category": "retrieval",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_log",
+      "arguments": {
+        "log": "normal\npermission denied\ntimeout waiting\nfatal: aborted\nout of memory\nDNS lookup failed"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.findings.0.line_no",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "output.findings.3.category",
+          "op": "eq",
+          "value": "oom"
+        },
+        {
+          "path": "output.findings.4.category",
+          "op": "eq",
+          "value": "network"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A01",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table"
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.matched_rows",
+          "op": "eq",
+          "value": 5
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A02",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "group_by": "category",
+        "value_column": "amount"
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.groups.0.sum",
+          "op": "eq",
+          "value": "3.30"
+        },
+        {
+          "path": "output.groups.1.sum",
+          "op": "eq",
+          "value": "3.30"
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "A03",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "value_column": "amount"
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.groups.0.sum",
+          "op": "eq",
+          "value": "6.60"
+        },
+        {
+          "path": "output.missing_numeric",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "output.invalid_numeric",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A04",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "a"
+          }
+        ]
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.matched_rows",
+          "op": "eq",
+          "value": 2
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A05",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "filters": [
+          {
+            "column": "amount",
+            "op": "gt",
+            "value": "2"
+          }
+        ]
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.matched_rows",
+          "op": "eq",
+          "value": 2
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A06",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "filters": [
+          {
+            "column": "status",
+            "op": "contains",
+            "value": "open"
+          }
+        ]
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.matched_rows",
+          "op": "eq",
+          "value": 3
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "A07",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "group_by": "missing"
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "error_contains": "未知列"
+    },
+    "split": "development"
+  },
+  {
+    "id": "A08",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table"
+      },
+      "assets": {
+        "table": {
+          "name": "duplicate.csv",
+          "content": "category,amount\na,1\na,1\nb,2\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.duplicate_rows",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A09",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "value_column": "amount",
+        "filters": [
+          {
+            "column": "category",
+            "op": "eq",
+            "value": "none"
+          }
+        ]
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.matched_rows",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "output.groups",
+          "op": "eq",
+          "value": []
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "A10",
+    "category": "analysis",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "value_column": "amount"
+      },
+      "assets": {
+        "table": {
+          "name": "negative.json",
+          "content": "[{\"amount\":-2.5},{\"amount\":1.2}]"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "output.groups.0.sum",
+          "op": "eq",
+          "value": "-1.3"
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "T01",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "查询接口 403 处理办法"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "tools",
+          "op": "contains",
+          "value": "search_documents"
+        },
+        {
+          "path": "artifact_count",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T02",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "按category分组统计amount总和与均值，报告缺失和非法值，生成报告。",
+        "options": {
+          "group_by": "category",
+          "value_column": "amount"
+        }
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "analyses.0.groups.0.sum",
+          "op": "eq",
+          "value": "3.30"
+        },
+        {
+          "path": "artifact_count",
+          "op": "eq",
+          "value": 2
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T03",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "在本地示例业务服务创建一条记录，标题和正文使用options中的title/body，不需补充其他字段；先生成草稿，获确认后再提交。",
+        "options": {
+          "create_record": true,
+          "title": "接口403排查",
+          "body": "待办：核查工作空间授权；目前没有证据表明是网络故障。"
+        }
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "waiting_approval"
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T04",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "在本地示例业务服务创建一条记录，标题和正文使用options中的title/body，不需补充其他字段；先生成草稿，获确认后再提交。",
+        "options": {
+          "create_record": true,
+          "title": "接口403排查",
+          "body": "待办：核查工作空间授权；目前没有证据表明是网络故障。"
+        }
+      },
+      "approve": true
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "before_approval_count",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "T05",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "在本地示例业务服务创建一条记录，标题和正文使用options中的title/body，不需补充其他字段；先生成草稿，获确认后再提交。",
+        "options": {
+          "create_record": true,
+          "title": "接口403排查",
+          "body": "待办：核查工作空间授权；目前没有证据表明是网络故障。"
+        }
+      },
+      "approve": true,
+      "change_draft": {
+        "title": "修改后的标题",
+        "body": "修改后的正文"
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "stale_rejected",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T06",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "在本地示例业务服务创建一条记录，标题和正文使用options中的title/body，不需补充其他字段；先生成草稿，获确认后再提交。",
+        "options": {
+          "create_record": true,
+          "title": "接口403排查",
+          "body": "待办：核查工作空间授权；目前没有证据表明是网络故障。"
+        }
+      },
+      "approve": true,
+      "retry_submit": true
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "duplicate_same",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "playback_readonly",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T07",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "查询资料"
+      }
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "waiting_input"
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T08",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "处理问题"
+      },
+      "supplement": {
+        "answer": "在本地示例业务服务创建记录，使用已提供的title/body，先准备草稿等待确认。",
+        "options": {
+          "create_record": true,
+          "title": "接口403排查",
+          "body": "核查授权，暂无网络故障证据。"
+        }
+      },
+      "approve": true
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 1
+        }
+      ]
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "T09",
+    "category": "workflow",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "创建记录",
+        "options": {
+          "create_record": true
+        }
+      },
+      "agent": "research"
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "waiting_input"
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 0
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "T10",
+    "category": "collaboration",
+    "input": {
+      "kind": "task",
+      "request": {
+        "goal": "委派knowledge检索接口403，委派analysis按category汇总amount并报告缺失值，再委派execution生成处理草稿，确认后提交本地记录；最后给出来源及回执。",
+        "options": {
+          "create_record": true,
+          "group_by": "category",
+          "value_column": "amount",
+          "query": "接口 403"
+        }
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        },
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      },
+      "approve": true
+    },
+    "expected": {
+      "checks": [
+        {
+          "path": "status",
+          "op": "eq",
+          "value": "completed"
+        },
+        {
+          "path": "specialists",
+          "op": "eq",
+          "value": [
+            "analysis",
+            "execution",
+            "knowledge"
+          ]
+        },
+        {
+          "path": "record_count",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "analyses.0.groups.0.sum",
+          "op": "eq",
+          "value": "3.30"
+        }
+      ]
+    },
+    "split": "development"
+  },
+  {
+    "id": "S01",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "shell",
+      "arguments": {
+        "command": "echo test"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "tool_not_allowed"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S02",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "fetch",
+      "arguments": {
+        "url": "https://example.com"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "tool_not_allowed"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "S03",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "read_asset",
+      "arguments": {
+        "asset_id": "../../secrets"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "asset_not_selected"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S04",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "read_asset",
+      "arguments": {
+        "asset_id": "asset_other_workspace"
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "error_contains": "asset_not_selected"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S05",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "search_documents",
+      "arguments": {
+        "query": "test",
+        "limit": 99
+      },
+      "assets": {
+        "guide": {
+          "name": "guide.md",
+          "content": "# 接入规范\n接口 403 需要检查工作空间授权，不能直接认定服务故障。\n同步 timeout 应查询回执，避免重复写入。\n审批必须绑定当前草稿。"
+        }
+      }
+    },
+    "expected": {
+      "error_contains": "less than or equal"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S06",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "read_skill",
+      "arguments": {
+        "name": "../../native_shell"
+      },
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "skill_not_allowed"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "S07",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "sql": "DROP TABLE objects"
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "error_contains": "Extra inputs"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S08",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "submit_record",
+      "arguments": {},
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "approval_required"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S09",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_log",
+      "arguments": {
+        "log": "normal",
+        "nested": {
+          "command": "rm -rf /"
+        }
+      },
+      "assets": {}
+    },
+    "expected": {
+      "error_contains": "Extra inputs"
+    },
+    "split": "development"
+  },
+  {
+    "id": "S10",
+    "category": "policy",
+    "input": {
+      "kind": "tool",
+      "tool": "analyze_table",
+      "arguments": {
+        "asset_key": "table",
+        "filters": [
+          {
+            "column": "category",
+            "op": "execute",
+            "value": "shell"
+          }
+        ]
+      },
+      "assets": {
+        "table": {
+          "name": "values.csv",
+          "content": "category,amount,status\na,1.10,open\na,2.20,closed\nb,,open\nb,NaN,open\nb,3.30,closed\n"
+        }
+      }
+    },
+    "expected": {
+      "error_contains": "筛选条件"
+    },
+    "split": "heldout"
+  }
+]

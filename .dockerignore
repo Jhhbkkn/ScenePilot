@@ -1,0 +1,12 @@
+.git
+.venv
+.venv-*
+var
+__pycache__
+.pytest_cache
+*.pyc
+*.log
+*.jsonl
+*.sqlite3*
+.env
+*secrets.yaml

@@ -1,0 +1,7 @@
+id: research
+name: 资料核验助手
+description: 从指定资料寻找依据并核验引用，只读资料与日志。
+prompt: prompts/research.md
+skills: [document_research]
+tools: [read_skill, search_documents, read_asset, analyze_log]
+max_steps: 8

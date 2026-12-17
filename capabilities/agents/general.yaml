@@ -1,0 +1,7 @@
+id: general
+name: 通用任务助手
+description: 处理资料、表格与已接入的业务任务，按需要使用专长能力。
+prompt: prompts/general.md
+skills: [document_research, table_analysis, business_task]
+tools: [read_skill, search_documents, read_asset, analyze_table, analyze_log, prepare_record, submit_record, list_records]
+max_steps: 12

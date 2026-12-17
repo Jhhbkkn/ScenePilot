@@ -40,6 +40,8 @@ class TestCaseBundle(BaseModel):
     cases: list[TestCase]
     source_requirement: str
     generated_count: int
+    requires_review: bool = True
+    generator: str = "template"
 
 
 class LogFinding(BaseModel):
@@ -129,7 +131,7 @@ def analyze_log(log: str) -> dict:
                 break  # 一行只归一类，避免重复计数
 
     if not findings:
-        summary = "未命中已知异常模式（可视为基线通过）"
+        summary = "未命中已知异常模式；证据不足，不能据此判定业务通过"
     else:
         cats = sorted({f["category"] for f in findings})
         summary = f"命中 {len(findings)} 处异常，类别：{', '.join(cats)}"

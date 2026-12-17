@@ -1,0 +1,7 @@
+id: analyst
+name: 数据报告助手
+description: 分析导入的表格，解释口径并生成可核验的数据报告。
+prompt: prompts/analyst.md
+skills: [document_research, table_analysis]
+tools: [read_skill, search_documents, read_asset, analyze_table]
+max_steps: 8

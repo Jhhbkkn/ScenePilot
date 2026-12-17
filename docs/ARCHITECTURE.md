@@ -1,84 +1,63 @@
-# 架构说明
-
-## 一图看懂
+# 架构与执行约束
 
 ```mermaid
-flowchart TB
-    U[用户需求 / 需求文本] --> FA[fast-agent 编排层\nagents/eval_agent.py]
-
-    subgraph LOCAL[OpenAI 兼容端点]
-        Q[模型 gpt-6-sol / 本地模型\nbase_url 可配]
-    end
-
-    subgraph TOOLS[自建 MCP Server (FastMCP, stdio)]
-        T1[generate_test_cases\n需求→用例JSON]
-        T2[analyze_log\n日志→异常分类+证据]
-    end
-
-    subgraph SEC[安全层 security/policy.py]
-        AL[工具 allowlist]
-        SI[敏感命令/路径拦截]
-        PI[Prompt Injection 载体拦截]
-    end
-
-    FA -->|generic provider| Q
-    FA -->|mcp.servers.eval_tools| T1 & T2
-    T1 & T2 --> SEC
-    SEC -->|放行/拒绝| T1 & T2
-
-    T1 --> R[生成用例]
-    R --> EX[执行/日志注入]
-    EX --> T2
-    T2 --> V[结果判定 PASS/FAIL/BLOCKED]
-    V --> TR[trace + 评测报告]
-
-    style Q fill:#e1f0ff,stroke:#3b82f6
-    style SEC fill:#fff0f0,stroke:#ef4444
-    style TR fill:#e8f8ee,stroke:#22c55e
+flowchart TD
+  UI[任务 / 数据 / 配置 / 评测页面] --> API[FastAPI]
+  API --> R[任务运行时与检查点]
+  C[Prompt + Skill + 工具白名单] --> R
+  D[版本化资料与表格快照] --> R
+  R --> FA[fast-agent 模型接入]
+  FA --> G[主助手]
+  G --> K[知识 Agent]
+  G --> A[分析 Agent]
+  G --> X[执行 Agent]
+  R --> MCP[受控 MCP Client / 私有 stdio Server]
+  MCP --> T[ToolService / 参数与资料权限检查]
+  API --> T
+  T --> DB[SQLite / 本地业务记录]
+  R --> O[报告 / 图表 / 结构化 Trace]
+  API --> E[隔离评测运行器]
+  E --> R
+  E --> S[确定性断言 / 独立模型评分]
+  O --> B[候选 Bad Case]
+  B --> H[人工审核与版本修订]
+  H --> E
 ```
 
-## 分层职责
+## 职责与边界
 
-| 层 | 文件 | 职责 |
-|---|---|---|
-| 编排层 | `agents/eval_agent.py` | 用 `@fast.agent(servers=["eval_tools"])` 声明工具，编排"生成→执行→归因→判定"链路 |
-| 工具层 | `mcp_server/server.py` | FastMCP stdio server，暴露 2 个 JSON Schema 工具 |
-| 安全层 | `security/policy.py` | allowlist + 敏感模式扫描，纯函数判定，可单测 |
-| 评测层 | `eval/` | 20 条合成用例 + 离线评测脚本 + trace 记录 |
-| 配置 | `fastagent.config.yaml` | generic provider 指向 OpenAI 兼容端点；stdio MCP 挂接 |
+| 模块 | 责任 |
+|---|---|
+| `models.py` / `api.py` | Pydantic 共享协议，API 与单用户边界，SSE/事件查询 |
+| `runtime.py` | 有界任务循环、专长 Agent 调用、状态与确认、检查点、取消/恢复、产物与 Trace |
+| `planner.py` | fast-agent 模型会话和 JSON 动作协议；独立的离线固定流程 |
+| `capabilities.py` | 只读可信配置，受控 Skill 内容加载，Prompt/Skill/专长角色组合版本 |
+| `gateway.py` / `mcp_server.py` | MCP 初始化、工具发现、超时、调用与错误处理；服务端绑定 workspace/task |
+| `tools.py` | 输入/输出协议、工具白名单、选定资料快照检查、受控计算和业务服务 |
+| `store.py` | SQLite 原子事务，任务幂等创建、业务写入幂等与回执 |
+| `assets.py` / `embeddings.py` | 解析、来源/版本、列概况、关键词或可配置混合检索 |
+| `evaluation.py` / `judge.py` | 输入/参考隔离，临时目录复跑、断言评分、独立模型评分、版本比较 |
 
-## 数据流向（一次完整调用）
+fast-agent 负责真实模型调用和 Agent 对象；应用根据已验证的 JSON 动作管理工具循环、审批与恢复。新运行时不依赖旧版 `agents/eval_agent.py` 的固定日志演示。实际工具连接使用 MCP SDK，而不是把全部 MCP 权限直接交给模型。
 
-1. 用户输入需求文本 → fast-agent 编排层。
-2. 模型（当前 gpt-6-sol）按 instruction 决策，调用 `generate_test_cases`。
-3. 工具内部先过安全策略；通过后返回结构化用例 JSON。
-4. 用例进入"执行"环节（当前为日志注入/模拟），产出运行日志。
-5. 模型调用 `analyze_log`，得到异常分类 + 证据行。
-6. 编排层综合两步输出给出 PASS / FAIL / BLOCKED 判定，落 trace。
+## 任务状态与确认
 
-## 关键设计取舍
+`queued → running → completed/failed`；可暂停到 `waiting_input`、`waiting_approval`，取消到 `cancelled`。服务关闭/重启把未完成运行标为 `interrupted`，恢复后继续已保存检查点。历史事件查询只读，不重新调用工具。
 
-- **为什么用 generic provider**：OpenAI 兼容端点（LM Studio 或中转站）语义统一，fast-agent 的 `generic` 正是为此设计，无需改核心，切换端点只改配置。
-- **为什么工具放 MCP 而非直接写进 agent**：MCP 是标准协议，工具可独立测试、可被任意 agent 复用，也便于面试讲"插件化工具体系"。
-- **为什么安全做成独立纯函数层**：判定逻辑与执行解耦，能被 pytest 完整覆盖，trace 里能定位到具体拦截原因（如 `argument:requirement:sensitive:shell_metachar`）。
-- **为什么评测先做离线**：先把工具函数级回归跑通（20/20），再补端到端，避免"评测结果不可信"。
+`prepare_record` 保存草稿，确认哈希覆盖 task_id、workspace、当前草稿；用户修改内容后清除旧确认。`approve` 只允许确认当前等待中的哈希。`submit_record` 在同一 SQLite 事务内检查确认、写入记录并保存回执；响应丢失后重试返回同一回执。这个原子性仅覆盖本地示例服务；未来外部 API 必须自己支持幂等键和状态核对，不能直接套用本地事务的保证。
 
-## 环境兼容补丁（mcp 1.30 + fast-agent 0.2.25）
+MCP 子进程只收到服务端绑定的任务 ID 和 workspace。模型参数不能覆盖它们。每次调用重新检查运行状态、工具白名单、参数结构、资源是否在快照中。查询/分析只读本次选定快照。专长 Agent 的权限是专长配置与主任务权限的交集，不能通过委派扩大权限。
 
-fast-agent 0.2.25 的 `MCPAgentClientSession.send_request()` override 签名未跟上 mcp 1.30 新增的 `progress_callback` 参数，导致工具调用报
-`send_request() got an unexpected keyword argument 'progress_callback'`。本地修补（未入库，重建环境需重打）：
+## 数据与评分隔离
 
-```python
-# 文件：.venv/Lib/site-packages/mcp_agent/mcp/mcp_agent_client_session.py
-async def send_request(self, request, result_type,
-                       request_read_timeout_seconds=None,
-                       **kwargs):   # 新增：吞掉并透传 mcp 1.30 的 progress_callback
-    ...
-    result = await super().send_request(
-        request, result_type,
-        request_read_timeout_seconds=request_read_timeout_seconds,
-        **kwargs,
-    )
-```
+任务保存原始资料版本、解析块、位置、hash 和配置内容快照；同名新文件不改变旧任务。检索结果带 asset_id/version/chunk_id/location/quote。表格筛选与聚合使用受控操作和 Decimal，报告缺失/非法数值，分组截断显式标记。
 
-更干净的解法（后续迭代）：升级 fast-agent 到已适配 mcp 1.30 的版本，然后把 `mcp` 锁回 `<1.30` 的临时约束去掉。
+评测运行器只接收 `input`；`expected` 只交给后置评分。每条样例创建临时独立数据库和资料副本。Bad Case 的模型回答不会自动变为参考答案，必须人工标注。原任务已发生的用户确认可作为复跑输入事件，在隔离业务副本中执行。公开开发/保留子集通过样例字段固定，不宣称盲测。
+
+版本比较固定数据集、模式、模型标识、工具代码、检索和判定器，允许 Prompt/Skill 配置变化；任何前置条件不同或运行未完成都不计算通过率差值。模型评分保留单独状态、0–4 分及理由，失败不能覆盖确定性断言。Token/费用未知时为 null。
+
+## 兼容性与限制
+
+锁定 fast-agent-mcp 0.2.25 + MCP 1.8.1。较新 MCP 的 `progress_callback` 与旧 fast-agent 客户端签名不兼容；当前组合通过未修改客户端的真实 stdio 协议测试，无需改 site-packages。此方案是兼容基线，不等于推荐长期停留旧依赖；升级需重新验证 SDK、模型动作协议、MCP 和安全边界。
+
+Skill 是应用加载的受控 Markdown，没有直接启用上游原生 Skills/shell。引用不允许越出 capabilities 目录，上传文件和工具返回都不作为高优先级指令。对单用户工作空间、同源请求与可选 Token 做基本约束，不提供多租户 RBAC。任务状态与 Trace 是工程审计，不保存或展示模型隐藏推理。
