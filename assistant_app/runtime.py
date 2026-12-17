@@ -56,7 +56,14 @@ class TaskManager:
     def create(self, workspace, request: TaskRequest, key=None):
         if len(self.running) >= self.settings.queue_limit:
             raise Conflict("任务队列已满")
-        config = self.registry.runtime_snapshot(request.agent)
+        config_id = request.agent
+        if request.scene and config_id == "general":
+            config_id = "scene_general"
+        if request.scene and config_id != "scene_general":
+            raise ValueError("完整场景任务请选择 scene_general，三个场景专长由主助手按阶段组织")
+        if not request.scene and config_id.startswith("scene_"):
+            raise ValueError("场景助手需要 scene 配置；通用资料任务请选择通用助手或资料/分析/执行助手")
+        config = self.registry.runtime_snapshot(config_id)
         snapshots = {}
         for id in request.asset_ids:
             asset = self.store.get("asset", id, workspace)
@@ -65,7 +72,9 @@ class TaskManager:
             if asset["kind"] not in config["allowed_asset_kinds"]:
                 raise PermissionError("asset_kind_not_allowed_by_agent")
             snapshots[id] = asset
-        task = Task(workspace=workspace, request=request, config=config, snapshots=snapshots)
+        from assistant_app.scene.runtime import initial_state
+        task = Task(workspace=workspace, request=request, config=config, snapshots=snapshots,
+                    scene=initial_state() if request.scene else None)
         value, created = self.store.create_task(task.model_dump(), key)
         task = Task.model_validate(value)
         if created:
@@ -87,6 +96,9 @@ class TaskManager:
         future.add_done_callback(done)
 
     def confirm(self, id, workspace, action_hash):
+        if self.get(id, workspace).scene is not None:
+            from assistant_app.scene.runtime import confirm
+            return confirm(self, id, workspace, action_hash)
         def approve(task):
             if task["status"] != "waiting_approval" or action_hash != task.get("approval_hash"):
                 raise Conflict("草稿已改变或当前不等待确认")
@@ -100,6 +112,8 @@ class TaskManager:
         def update(task):
             if task["status"] != "waiting_approval":
                 raise Conflict("当前不等待确认")
+            if task.get("scene") and task["scene"].get("pending_approval") != "issue":
+                raise Conflict("请使用场景计划编辑接口")
             task.update(draft=draft, approval_hash=digest({"task_id": id, "workspace": workspace, "draft": draft}), approved_hash=None)
         task = Task.model_validate(self.store.mutate("task", id, workspace, update))
         self.event(task, "draft_changed", approval_hash=task.approval_hash)
@@ -157,17 +171,21 @@ class TaskManager:
                     await self.run(id, workspace)
         except asyncio.CancelledError:
             task = self.get(id, workspace)
-            if task.status != "cancelled":
+            if task.status in ("queued", "running"):
                 self.update(id, workspace, status="interrupted", error="执行中断，可恢复")
             raise
         except Exception as exc:
-            message = f"任务超过 {self.settings.task_timeout:g} 秒，已保存检查点，可恢复" if isinstance(exc, TimeoutError) else error_message(exc)
+            message = f"任务超过 {self.settings.task_timeout:g} 秒，已保存检查点，可恢复" if isinstance(exc, TimeoutError) and not str(exc) else error_message(exc)
             task = self.update(id, workspace, status="failed", error=str(redact(message))[:2000])
             self.event(task, "task_failed", error=message, error_type=type(exc).__name__, cursor=task.cursor)
 
     async def run(self, id, workspace):
         task = self.get(id, workspace)
-        service = ToolService(self.store, self.settings.data_dir, workspace, id)
+        if task.scene is not None:
+            from assistant_app.scene.runtime import SceneEngine
+            await SceneEngine(self, id, workspace).run()
+            return
+        service = ToolService(self.store, self.settings.data_dir, workspace, id, self.settings)
         self.event(task, "run_started", mode=task.request.mode, transport=task.request.transport)
         if task.request.mode == "offline" and task.plan is None:
             plan = offline_plan(task)
@@ -231,7 +249,7 @@ class TaskManager:
                             self.update(id, workspace, status="waiting_input", result=action.answer)
                             return
                         if action.kind == "finish":
-                            if not any(o["tool"] not in ("read_skill", "specialist_summary") for o in task.outputs):
+                            if not any(o["tool"] not in ("read_skill", "specialist_summary", "tool_error") for o in task.outputs):
                                 raise ValueError("模型未使用工具，不能声称任务已完成")
                             self.update(id, workspace, result=action.answer)
                             break
@@ -241,7 +259,13 @@ class TaskManager:
                             raise PermissionError("specialist_tool_not_allowed")
                         if allowed_tools is not None and action.tool == "read_skill" and action.arguments.get("name") not in spec["skills"]:
                             raise PermissionError("specialist_skill_not_allowed")
-                        await self.step(task, Step(tool=action.tool, arguments=action.arguments, specialist=action.specialist), gateway)
+                        try:
+                            await self.step(task, Step(tool=action.tool, arguments=action.arguments, specialist=action.specialist), gateway)
+                        except (ValueError, PermissionError) as exc:
+                            current = self.get(id, workspace)
+                            self.update(id, workspace, outputs=current.outputs + [{"step":current.cursor, "tool":"tool_error", "specialist":action.specialist,
+                                 "output":{"requested_tool":action.tool, "error":str(redact(str(exc))), "instruction":"本次调用未获得成功回执。依据 Schema 修正参数或说明证据不足，不绕过权限。"}}], cursor=current.cursor+1)
+                            continue
                         task = self.get(id, workspace)
                         if task.status != "running":
                             return
@@ -280,9 +304,9 @@ class TaskManager:
                     status="waiting_approval" if step.tool == "prepare_record" else "running")
 
     async def finish(self, task):
-        if task.draft and not any(o["tool"] == "submit_record" for o in task.outputs):
+        if task.draft and not any(o["tool"] in ("submit_record", "create_issue") for o in task.outputs):
             raise ValueError("草稿尚未获得实际提交回执，不能标记为完成")
-        sections = ["# Task Desk 任务报告", f"模式：{task.request.mode} / 传输：{task.request.transport}", f"目标：{task.request.goal}",
+        sections = ["# ScenePilot 任务报告", f"模式：{task.request.mode} / 传输：{task.request.transport}", f"目标：{task.request.goal}",
                     f"业务配置：{task.config['name']} / {task.config['version']}"]
         if task.result:
             sections += ["## 助手答复", task.result]
@@ -297,6 +321,8 @@ class TaskManager:
         # Data-only SVG, with escaped labels and no scripts or external resources.
         groups = next((o["output"].get("groups", []) for o in task.outputs if o["tool"] == "analyze_table"), [])
         artifact_ids = [artifact["id"]]
+        if task.scene:
+            artifact_ids.extend(task.artifact_ids)
         if groups:
             bars = []
             scale = max(g["count"] for g in groups) or 1

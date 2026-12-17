@@ -1,0 +1,14 @@
+# 本地默认配置。云端配置保留在 fastagent.config.yaml。
+generic:
+  base_url: http://127.0.0.1:1234/v1
+  api_key: lm-studio-local
+default_model: generic.qwen/qwen3.5-9b
+scenepilot:
+  provider: lmstudio
+  max_tokens: 1024
+  disable_thinking: true
+logger:
+  type: none
+  show_chat: false
+  show_tools: false
+  progress_display: false

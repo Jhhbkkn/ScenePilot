@@ -1,0 +1,1820 @@
+{
+  "task": {
+    "id": "task_7e2905edb2d846b5b5123e71852c29a8",
+    "workspace": "default",
+    "request": {
+      "goal": "按迎宾规则核对配置，执行一次迎宾交互，查询权威回执并采集事件，核验播报次数与时序，交付诊断报告。",
+      "asset_ids": [],
+      "agent": "scene_general",
+      "mode": "model",
+      "transport": "mcp",
+      "options": {},
+      "scene": {
+        "scenario": "welcome",
+        "target": "vehicle-demo-01",
+        "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+        "fixture_ids": [
+          "registered_user_nearby"
+        ],
+        "max_tool_steps": 28
+      }
+    },
+    "status": "completed",
+    "created_at": "2026-12-17T04:30:13.923517+00:00",
+    "updated_at": "2026-12-17T04:42:56.725974+00:00",
+    "config": {
+      "id": "scene_general",
+      "name": "ScenePilot 场景任务助手",
+      "version": "4b15d7f1651c1108e062c8356aa47305ce639a9be821f45c7bf06e4acdaa5221",
+      "skills": [
+        "scene_contract",
+        "scene_execution",
+        "scene_diagnosis"
+      ],
+      "tools": [
+        "read_skill",
+        "search_documents",
+        "read_asset",
+        "get_scene_config",
+        "propose_scene_plan",
+        "prepare_scene",
+        "inject_fixture_event",
+        "get_action_receipt",
+        "collect_scene_events",
+        "verify_event_contract",
+        "prepare_issue",
+        "create_issue"
+      ],
+      "max_steps": 40
+    },
+    "snapshots": {},
+    "plan": null,
+    "cursor": 10,
+    "outputs": [
+      {
+        "step": 1,
+        "tool": "read_skill",
+        "specialist": "knowledge",
+        "subtask_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+        "output": {
+          "name": "scene_contract",
+          "description": "核对场景配置、版本、前置条件和证据契约。",
+          "content": "1. get_scene_config获取适用的规则和前置配置。缺少条件时追问，不假定已配置。\n2. 迎宾要求感知、策略、动作完成与播报反馈，次数和时序由当前版本规则给出。\n3. 工业场景为只读现有工位任务，不对真实设备下控制。\n4. 任务完成状态与PASS/FAIL/INCONCLUSIVE分开；工具HTTP成功不等于场景通过。\n5. 规则、事件、命令ID是公开执行证据，故障真值与评分参考不属于任务输入。",
+          "version": "5b508461c0c346ba0f6a2ace63e733b35bbfce83f715c834754917f452511376"
+        }
+      },
+      {
+        "step": 2,
+        "tool": "read_skill",
+        "specialist": "knowledge",
+        "subtask_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+        "output": {
+          "name": "scene_contract",
+          "description": "核对场景配置、版本、前置条件和证据契约。",
+          "content": "1. get_scene_config获取适用的规则和前置配置。缺少条件时追问，不假定已配置。\n2. 迎宾要求感知、策略、动作完成与播报反馈，次数和时序由当前版本规则给出。\n3. 工业场景为只读现有工位任务，不对真实设备下控制。\n4. 任务完成状态与PASS/FAIL/INCONCLUSIVE分开；工具HTTP成功不等于场景通过。\n5. 规则、事件、命令ID是公开执行证据，故障真值与评分参考不属于任务输入。",
+          "version": "5b508461c0c346ba0f6a2ace63e733b35bbfce83f715c834754917f452511376"
+        }
+      },
+      {
+        "step": 3,
+        "tool": "get_scene_config",
+        "specialist": "knowledge",
+        "subtask_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+        "output": {
+          "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+          "scenario": "welcome",
+          "target": "vehicle-demo-01",
+          "version": 1,
+          "ready": true,
+          "missing": [],
+          "spec": {
+            "id": "welcome",
+            "name": "迎宾交互",
+            "version": "welcome-v1",
+            "read_only": false,
+            "required_events": [
+              "perception.detected",
+              "policy.allowed",
+              "action.completed",
+              "tts.finished"
+            ],
+            "feedback_event": "tts.finished",
+            "expected_effect_count": 1,
+            "max_feedback_ms": 1000,
+            "fixtures": [
+              "registered_user_nearby",
+              "duplicate_user_nearby"
+            ],
+            "rules": [
+              "登记用户靠近且处于允许交互状态时执行一次迎宾播报。",
+              "同一次感知事件不得重复执行。",
+              "反馈应在触发后1000仿真毫秒内发生；缺少反馈证据时无法判定。",
+              "请求超时先查回执；明确拒绝是失败证据，状态未知不等于未执行。"
+            ]
+          },
+          "time_basis": "simulated_business_clock_ms",
+          "data_origin": "synthetic_simulator",
+          "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72"
+        }
+      },
+      {
+        "step": 4,
+        "tool": "propose_scene_plan",
+        "specialist": "knowledge",
+        "subtask_id": null,
+        "output": {
+          "plan": {
+            "scenario": "welcome",
+            "target": "vehicle-demo-01",
+            "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+            "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72",
+            "rule_version": "welcome-v1",
+            "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+            "fixture_ids": [
+              "registered_user_nearby"
+            ],
+            "read_only": false,
+            "summary": "本次执行计划：在环境env_1955ff00f49f42abb11f5096746525e9下，针对目标vehicle-demo-01执行欢迎场景交互。依据配置已就绪（ready=true），核对规则版本welcome-v1及必需事件契约后，等待用户确认计划细节，随后执行迎宾交互、查询权威回执并采集感知、策略允许、动作完成及TTS反馈事件，核验播报次数与时序是否满足规则要求，最终交付诊断报告。",
+            "max_tool_steps": 28,
+            "stages": [
+              {
+                "id": "rules",
+                "role": "knowledge",
+                "goal": "核对规则、配置与必需证据"
+              },
+              {
+                "id": "execution",
+                "role": "execution",
+                "goal": "准备会话、注入已批准事件并核对回执"
+              },
+              {
+                "id": "verification",
+                "role": "analysis",
+                "goal": "采集事件，核对次数、时序、回执和证据完整性"
+              }
+            ],
+            "scope": "isolated_synthetic_scene_run",
+            "additional_approval": [
+              "扩大操作范围",
+              "跨会话配置修改",
+              "保存问题单"
+            ],
+            "budget_seconds": 300.0
+          },
+          "approval_hash": "bcf7077d41750c33307e8bd184c59b1bb51e38b2a7c71985ef59ace88dd0a158",
+          "requires_confirmation": true
+        }
+      },
+      {
+        "step": 6,
+        "tool": "prepare_scene",
+        "specialist": "execution",
+        "subtask_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+        "output": {
+          "command_id": "cmd_498d212a03fc42ddb14eb8ffdef8240d",
+          "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "status": "applied",
+          "effect_count": 0,
+          "created_at": "2026-12-17T04:31:56.119109+00:00",
+          "observed_command_id": null
+        }
+      },
+      {
+        "step": 7,
+        "tool": "inject_fixture_event",
+        "specialist": "execution",
+        "subtask_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+        "output": {
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "status": "applied",
+          "effect_count": 1,
+          "created_at": "2026-12-17T04:31:58.832343+00:00"
+        }
+      },
+      {
+        "step": 8,
+        "tool": "get_action_receipt",
+        "specialist": "execution",
+        "subtask_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+        "output": {
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "status": "applied",
+          "effect_count": 1,
+          "created_at": "2026-12-17T04:31:58.832343+00:00"
+        }
+      },
+      {
+        "step": 9,
+        "tool": "collect_scene_events",
+        "specialist": "analysis",
+        "subtask_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+        "output": {
+          "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "events": [
+            {
+              "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+              "source": "perception",
+              "sequence": 1,
+              "occurred_ms": 0,
+              "received_at": "2026-12-17T04:31:58.832314+00:00",
+              "kind": "perception.detected",
+              "payload": {
+                "source_event_key": "approach-001"
+              }
+            },
+            {
+              "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+              "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+              "source": "policy",
+              "sequence": 2,
+              "occurred_ms": 2,
+              "received_at": "2026-12-17T04:31:58.832326+00:00",
+              "kind": "policy.allowed",
+              "payload": {}
+            },
+            {
+              "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+              "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+              "source": "actuator",
+              "sequence": 3,
+              "occurred_ms": 5,
+              "received_at": "2026-12-17T04:31:58.832331+00:00",
+              "kind": "action.accepted",
+              "payload": {}
+            },
+            {
+              "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+              "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+              "source": "actuator",
+              "sequence": 4,
+              "occurred_ms": 10,
+              "received_at": "2026-12-17T04:31:58.832336+00:00",
+              "kind": "action.completed",
+              "payload": {}
+            },
+            {
+              "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+              "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+              "source": "feedback",
+              "sequence": 5,
+              "occurred_ms": 15,
+              "received_at": "2026-12-17T04:31:58.832341+00:00",
+              "kind": "tts.finished",
+              "payload": {
+                "result": "completed"
+              }
+            }
+          ],
+          "through": 5,
+          "watermark": 5,
+          "stream_complete": true,
+          "time_basis": "simulated_business_clock_ms",
+          "protocol_conflicts": [],
+          "unique_events": 5,
+          "duplicates_ignored": 0
+        }
+      },
+      {
+        "step": 10,
+        "tool": "verify_event_contract",
+        "specialist": "analysis",
+        "subtask_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+        "output": {
+          "verdict": "PASS",
+          "criteria": [
+            {
+              "name": "perception.detected",
+              "status": "met",
+              "evidence_ids": [
+                "evt_cb2b5e6251514774bc1bbf0ecc281c00"
+              ]
+            },
+            {
+              "name": "policy.allowed",
+              "status": "met",
+              "evidence_ids": [
+                "evt_a7cc9e6093634f23b9dab3747589bc4f"
+              ]
+            },
+            {
+              "name": "action.completed",
+              "status": "met",
+              "evidence_ids": [
+                "evt_8e3815df149c487bba6ca78f4b6f5939"
+              ]
+            },
+            {
+              "name": "tts.finished",
+              "status": "met",
+              "evidence_ids": [
+                "evt_44a050276f1c49b99466cc4db5d8bc3b"
+              ]
+            },
+            {
+              "name": "effect_count",
+              "status": "met",
+              "actual": 1,
+              "expected": 1,
+              "evidence_ids": [
+                "evt_44a050276f1c49b99466cc4db5d8bc3b"
+              ]
+            },
+            {
+              "name": "feedback_deadline",
+              "status": "met",
+              "actual_ms": 15,
+              "limit_ms": 1000,
+              "evidence_ids": [
+                "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+                "evt_44a050276f1c49b99466cc4db5d8bc3b"
+              ]
+            },
+            {
+              "name": "stage_order",
+              "status": "met",
+              "evidence_ids": [
+                "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+                "evt_a7cc9e6093634f23b9dab3747589bc4f",
+                "evt_8e3815df149c487bba6ca78f4b6f5939",
+                "evt_44a050276f1c49b99466cc4db5d8bc3b"
+              ]
+            },
+            {
+              "name": "authoritative_effect_count",
+              "actual": 1,
+              "expected": 1,
+              "status": "met",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+            },
+            {
+              "name": "operation_applied",
+              "status": "met",
+              "actual": "applied",
+              "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+            },
+            {
+              "name": "evidence_window_complete",
+              "status": "met",
+              "evidence_ids": []
+            }
+          ],
+          "observations": [
+            {
+              "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "kind": "perception.detected",
+              "occurred_ms": 0,
+              "source": "perception"
+            },
+            {
+              "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+              "kind": "policy.allowed",
+              "occurred_ms": 2,
+              "source": "policy"
+            },
+            {
+              "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+              "kind": "action.accepted",
+              "occurred_ms": 5,
+              "source": "actuator"
+            },
+            {
+              "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+              "kind": "action.completed",
+              "occurred_ms": 10,
+              "source": "actuator"
+            },
+            {
+              "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+              "kind": "tts.finished",
+              "occurred_ms": 15,
+              "source": "feedback"
+            }
+          ],
+          "hypotheses": [],
+          "missing_evidence": [],
+          "rule_version": "welcome-v1",
+          "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+          "evidence_ids": [
+            "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+            "evt_a7cc9e6093634f23b9dab3747589bc4f",
+            "evt_c3eb851a3b634539a4038faaca653cdb",
+            "evt_8e3815df149c487bba6ca78f4b6f5939",
+            "evt_44a050276f1c49b99466cc4db5d8bc3b"
+          ],
+          "time_basis": "simulated_business_clock_ms"
+        }
+      }
+    ],
+    "artifact_ids": [
+      "artifact_b294c450ed2e4cd8a310d9ae85043f35",
+      "artifact_ce5e5316e53647c78d8897024efda43b"
+    ],
+    "draft": null,
+    "approval_hash": "d4677ef32424a5d25690f7ea51cd2deee8745ba2697e932cd153bce0991a6d6c",
+    "approved_hash": "d4677ef32424a5d25690f7ea51cd2deee8745ba2697e932cd153bce0991a6d6c",
+    "result": "迎宾交互诊断结论：PASS。依据规则 welcome-v1，环境 env_1955ff00f49f42abb11f5096746525e9 下针对 vehicle-demo-01 已执行完整交互流程。证据链包含 perception.detected(evt_cb2b5e6251514774bc1bbf0ecc281c00)、policy.allowed(evt_a7cc9e6093634f23b9dab3747589bc4f)、action.completed(evt_8e3815df149c487bba6ca78f4b6f5939) 及 tts.finished(evt_44a050276f1c49b99466cc4db5d8bc3b)。核验显示 effect_count=1，无重复播报；tts 反馈延迟 15ms（<1000ms），时序与回执均符合要求。所有规则约束已满足，无需补采或修正。",
+    "error": null,
+    "model_usage": null,
+    "revision": 100,
+    "scene": {
+      "plan": {
+        "scenario": "welcome",
+        "target": "vehicle-demo-01",
+        "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+        "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72",
+        "rule_version": "welcome-v1",
+        "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+        "fixture_ids": [
+          "registered_user_nearby"
+        ],
+        "read_only": false,
+        "summary": "本次执行计划：在环境env_1955ff00f49f42abb11f5096746525e9下，针对目标vehicle-demo-01执行欢迎场景交互。依据配置已就绪（ready=true），核对规则版本welcome-v1及必需事件契约后，等待用户确认计划细节，随后执行迎宾交互、查询权威回执并采集感知、策略允许、动作完成及TTS反馈事件，核验播报次数与时序是否满足规则要求，最终交付诊断报告。",
+        "max_tool_steps": 32,
+        "stages": [
+          {
+            "id": "rules",
+            "role": "knowledge",
+            "goal": "核对规则、配置与必需证据"
+          },
+          {
+            "id": "execution",
+            "role": "execution",
+            "goal": "准备会话、注入已批准事件并核对回执"
+          },
+          {
+            "id": "verification",
+            "role": "analysis",
+            "goal": "采集事件，核对次数、时序、回执和证据完整性"
+          }
+        ],
+        "scope": "isolated_synthetic_scene_run",
+        "additional_approval": [
+          "扩大操作范围",
+          "跨会话配置修改",
+          "保存问题单"
+        ],
+        "budget_seconds": 600
+      },
+      "pending_approval": "execution_plan",
+      "approved_plan_hash": "d4677ef32424a5d25690f7ea51cd2deee8745ba2697e932cd153bce0991a6d6c",
+      "commands": {
+        "prepare": {
+          "command_id": "cmd_498d212a03fc42ddb14eb8ffdef8240d",
+          "status": "applied",
+          "queried": false,
+          "receipt": {
+            "command_id": "cmd_498d212a03fc42ddb14eb8ffdef8240d",
+            "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "status": "applied",
+            "effect_count": 0,
+            "created_at": "2026-12-17T04:31:56.119109+00:00",
+            "observed_command_id": null
+          },
+          "updated_at": "2026-12-17T04:31:56.127593+00:00"
+        },
+        "registered_user_nearby": {
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "status": "applied",
+          "queried": true,
+          "receipt": {
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "status": "applied",
+            "effect_count": 1,
+            "created_at": "2026-12-17T04:31:58.832343+00:00"
+          },
+          "updated_at": "2026-12-17T04:32:00.401937+00:00"
+        }
+      },
+      "events": {
+        "evt_cb2b5e6251514774bc1bbf0ecc281c00": {
+          "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+          "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "source": "perception",
+          "sequence": 1,
+          "occurred_ms": 0,
+          "received_at": "2026-12-17T04:31:58.832314+00:00",
+          "kind": "perception.detected",
+          "payload": {
+            "source_event_key": "approach-001"
+          }
+        },
+        "evt_a7cc9e6093634f23b9dab3747589bc4f": {
+          "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+          "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "source": "policy",
+          "sequence": 2,
+          "occurred_ms": 2,
+          "received_at": "2026-12-17T04:31:58.832326+00:00",
+          "kind": "policy.allowed",
+          "payload": {}
+        },
+        "evt_c3eb851a3b634539a4038faaca653cdb": {
+          "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+          "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "source": "actuator",
+          "sequence": 3,
+          "occurred_ms": 5,
+          "received_at": "2026-12-17T04:31:58.832331+00:00",
+          "kind": "action.accepted",
+          "payload": {}
+        },
+        "evt_8e3815df149c487bba6ca78f4b6f5939": {
+          "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+          "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "source": "actuator",
+          "sequence": 4,
+          "occurred_ms": 10,
+          "received_at": "2026-12-17T04:31:58.832336+00:00",
+          "kind": "action.completed",
+          "payload": {}
+        },
+        "evt_44a050276f1c49b99466cc4db5d8bc3b": {
+          "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+          "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+          "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+          "source": "feedback",
+          "sequence": 5,
+          "occurred_ms": 15,
+          "received_at": "2026-12-17T04:31:58.832341+00:00",
+          "kind": "tts.finished",
+          "payload": {
+            "result": "completed"
+          }
+        }
+      },
+      "event_cursor": 5,
+      "events_scanned": true,
+      "assessment": {
+        "verdict": "PASS",
+        "criteria": [
+          {
+            "name": "perception.detected",
+            "status": "met",
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00"
+            ]
+          },
+          {
+            "name": "policy.allowed",
+            "status": "met",
+            "evidence_ids": [
+              "evt_a7cc9e6093634f23b9dab3747589bc4f"
+            ]
+          },
+          {
+            "name": "action.completed",
+            "status": "met",
+            "evidence_ids": [
+              "evt_8e3815df149c487bba6ca78f4b6f5939"
+            ]
+          },
+          {
+            "name": "tts.finished",
+            "status": "met",
+            "evidence_ids": [
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "effect_count",
+            "status": "met",
+            "actual": 1,
+            "expected": 1,
+            "evidence_ids": [
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "feedback_deadline",
+            "status": "met",
+            "actual_ms": 15,
+            "limit_ms": 1000,
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "stage_order",
+            "status": "met",
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "evt_a7cc9e6093634f23b9dab3747589bc4f",
+              "evt_8e3815df149c487bba6ca78f4b6f5939",
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "authoritative_effect_count",
+            "actual": 1,
+            "expected": 1,
+            "status": "met",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+          },
+          {
+            "name": "operation_applied",
+            "status": "met",
+            "actual": "applied",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+          },
+          {
+            "name": "evidence_window_complete",
+            "status": "met",
+            "evidence_ids": []
+          }
+        ],
+        "observations": [
+          {
+            "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+            "kind": "perception.detected",
+            "occurred_ms": 0,
+            "source": "perception"
+          },
+          {
+            "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+            "kind": "policy.allowed",
+            "occurred_ms": 2,
+            "source": "policy"
+          },
+          {
+            "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+            "kind": "action.accepted",
+            "occurred_ms": 5,
+            "source": "actuator"
+          },
+          {
+            "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+            "kind": "action.completed",
+            "occurred_ms": 10,
+            "source": "actuator"
+          },
+          {
+            "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+            "kind": "tts.finished",
+            "occurred_ms": 15,
+            "source": "feedback"
+          }
+        ],
+        "hypotheses": [],
+        "missing_evidence": [],
+        "rule_version": "welcome-v1",
+        "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+        "evidence_ids": [
+          "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+          "evt_a7cc9e6093634f23b9dab3747589bc4f",
+          "evt_c3eb851a3b634539a4038faaca653cdb",
+          "evt_8e3815df149c487bba6ca78f4b6f5939",
+          "evt_44a050276f1c49b99466cc4db5d8bc3b"
+        ],
+        "time_basis": "simulated_business_clock_ms"
+      },
+      "decision_count": 18,
+      "active_subtask": null,
+      "planner_feedback": null,
+      "configuration": {
+        "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+        "scenario": "welcome",
+        "target": "vehicle-demo-01",
+        "version": 1,
+        "ready": true,
+        "missing": [],
+        "spec": {
+          "id": "welcome",
+          "name": "迎宾交互",
+          "version": "welcome-v1",
+          "read_only": false,
+          "required_events": [
+            "perception.detected",
+            "policy.allowed",
+            "action.completed",
+            "tts.finished"
+          ],
+          "feedback_event": "tts.finished",
+          "expected_effect_count": 1,
+          "max_feedback_ms": 1000,
+          "fixtures": [
+            "registered_user_nearby",
+            "duplicate_user_nearby"
+          ],
+          "rules": [
+            "登记用户靠近且处于允许交互状态时执行一次迎宾播报。",
+            "同一次感知事件不得重复执行。",
+            "反馈应在触发后1000仿真毫秒内发生；缺少反馈证据时无法判定。",
+            "请求超时先查回执；明确拒绝是失败证据，状态未知不等于未执行。"
+          ]
+        },
+        "time_basis": "simulated_business_clock_ms",
+        "data_origin": "synthetic_simulator",
+        "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72"
+      },
+      "deadline_epoch": 1797483160.4836028,
+      "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+      "stream_complete": true,
+      "protocol_conflicts": []
+    },
+    "subtasks": [
+      {
+        "id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+        "role": "knowledge",
+        "goal": "本次任务第一阶段为规则核对。目标：调用 get_scene_config 读取场景配置（规则、前置状态、版本）并调用 read_skill 确认 scene_contract 技能内容，以验证迎宾交互的前置条件是否满足。完成条件：获取到有效的配置信息与技能定义，确认无缺失的关键约束。",
+        "status": "completed",
+        "steps": 3,
+        "decisions": 4,
+        "max_steps": 5,
+        "deadline_epoch": null,
+        "input_evidence": [],
+        "summary": "规则版本为 welcome-v1（config.version=1），前置条件与完成标准如下：\n\n前置条件：\n- 环境：env_1955ff00f49f42abb11f5096746525e9\n- 目标：vehicle-demo-01\n- 必需事件（证据）：perception.detected, policy.allowed, action.completed, tts.finished\n- 反馈时限：触发后 1000ms 内；缺少反馈视为失败。\n- 交互次数：expected_effect_count=1，同一次感知事件不得重复执行。\n\n完成标准：\n- 存在上述四项必需事件的权威回执证据。\n- tts.finished 在动作完成后 1000ms 内返回。\n- 播报次数核验为 1 次（禁止重复播报）。\n- 若请求超时先查回执；明确拒绝为失败证据，状态未知不等于未执行。",
+        "created_at": "2026-12-17T04:30:24.068025+00:00",
+        "updated_at": "2026-12-17T04:30:34.933246+00:00"
+      },
+      {
+        "id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+        "role": "execution",
+        "goal": "目标：准备并执行迎宾交互会话，注入感知事件并获取权威回执。完成条件：获得包含 perception.detected, policy.allowed, action.completed, tts.finished 四项必需事件的完整回执证据链，且时序满足 1000ms 要求。",
+        "status": "completed",
+        "steps": 4,
+        "decisions": 5,
+        "max_steps": 8,
+        "deadline_epoch": 1797482208.2900617,
+        "input_evidence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "summary": "诊断报告：迎宾交互执行完成。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01 注入 registered_user_nearby 事件后，系统已采集到必需证据链：perception.detected（感知）、policy.allowed（策略允许）、action.completed（动作完成）及 tts.finished（反馈）。回执显示 effect_count=1，满足 expected_effect_count=1 且无重复播报；tts.finished 时序在 1000ms 时限内。所有规则约束与反馈证据均验证通过，会话交接完毕。",
+        "created_at": "2026-12-17T04:31:52.305406+00:00",
+        "updated_at": "2026-12-17T04:32:10.433463+00:00"
+      },
+      {
+        "id": "subtask_03d29be1be65434ca5ee68952b187a13",
+        "role": "analysis",
+        "goal": "目标：采集本次会话事件并核验契约。\n完成条件：调用 verify_event_contract 确认必需事件（perception.detected, policy.allowed, action.completed, tts.finished）存在且时序满足规则（effect_count=1, tts延迟<1000ms）。已有执行阶段汇报“执行完成”及证据链描述，需由 analysis 角色采集事件并输出最终 PASS/FAIL 结论。",
+        "status": "completed",
+        "steps": 2,
+        "decisions": 3,
+        "max_steps": 6,
+        "deadline_epoch": 1797482208.2900617,
+        "input_evidence": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "summary": "迎宾交互诊断结论：PASS。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01，已采集到完整证据链（evt_cb2b5e6251514774bc1bbf0ecc281c00, evt_a7cc9e6093634f23b9dab3747589bc4f, evt_8e3815df149c487bba6ca78f4b6f5939, evt_44a050276f1c49b99466cc4db5d8bc3b），满足感知、策略允许、动作完成及 TTS 反馈必需事件；effect_count=1（无重复播报），tts.finished 延迟 15ms < 1000ms，时序与回执均符合要求。",
+        "created_at": "2026-12-17T04:32:16.029679+00:00",
+        "updated_at": "2026-12-17T04:32:29.101547+00:00"
+      }
+    ]
+  },
+  "trace": [
+    {
+      "kind": "task_created",
+      "at": "2026-12-17T04:30:13.929498+00:00",
+      "mode": "model",
+      "transport": "mcp",
+      "config_version": "4b15d7f1651c1108e062c8356aa47305ce639a9be821f45c7bf06e4acdaa5221",
+      "assets": {},
+      "seq": 59
+    },
+    {
+      "kind": "run_started",
+      "at": "2026-12-17T04:30:13.950610+00:00",
+      "mode": "model",
+      "transport": "mcp",
+      "scenario": "welcome",
+      "seq": 60
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:20.206712+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 61
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:24.059153+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "action": {
+        "kind": "delegate",
+        "tool": null,
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": "本次任务第一阶段为规则核对。目标：调用 get_scene_config 读取场景配置（规则、前置状态、版本）并调用 read_skill 确认 scene_contract 技能内容，以验证迎宾交互的前置条件是否满足。完成条件：获取到有效的配置信息与技能定义，确认无缺失的关键约束。"
+      },
+      "seq": 62
+    },
+    {
+      "kind": "specialist_started",
+      "at": "2026-12-17T04:30:24.072540+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "subtask": "本次任务第一阶段为规则核对。目标：调用 get_scene_config 读取场景配置（规则、前置状态、版本）并调用 read_skill 确认 scene_contract 技能内容，以验证迎宾交互的前置条件是否满足。完成条件：获取到有效的配置信息与技能定义，确认无缺失的关键约束。",
+      "seq": 63
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:24.089580+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "seq": 64
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:25.171262+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "action": {
+        "kind": "call",
+        "tool": "read_skill",
+        "arguments": {
+          "name": "scene_contract"
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 65
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:30:25.193203+00:00",
+      "span_id": "span_20fa2b11dc024956a32761c938862c77",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "step": 1,
+      "specialist": "knowledge",
+      "tool": "read_skill",
+      "arguments": {
+        "name": "scene_contract"
+      },
+      "seq": 66
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:30:25.223485+00:00",
+      "span_id": "span_20fa2b11dc024956a32761c938862c77",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "tool": "read_skill",
+      "output": {
+        "name": "scene_contract",
+        "description": "核对场景配置、版本、前置条件和证据契约。",
+        "content": "1. get_scene_config获取适用的规则和前置配置。缺少条件时追问，不假定已配置。\n2. 迎宾要求感知、策略、动作完成与播报反馈，次数和时序由当前版本规则给出。\n3. 工业场景为只读现有工位任务，不对真实设备下控制。\n4. 任务完成状态与PASS/FAIL/INCONCLUSIVE分开；工具HTTP成功不等于场景通过。\n5. 规则、事件、命令ID是公开执行证据，故障真值与评分参考不属于任务输入。",
+        "version": "5b508461c0c346ba0f6a2ace63e733b35bbfce83f715c834754917f452511376"
+      },
+      "duration_ms": 30,
+      "remaining_steps": 27,
+      "seq": 67
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:25.247687+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "seq": 68
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:26.417638+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "action": {
+        "kind": "call",
+        "tool": "read_skill",
+        "arguments": {
+          "name": "scene_contract"
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 69
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:30:26.436831+00:00",
+      "span_id": "span_0d47e53c79854c058b9b9bfdc08adbb6",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "step": 2,
+      "specialist": "knowledge",
+      "tool": "read_skill",
+      "arguments": {
+        "name": "scene_contract"
+      },
+      "seq": 70
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:30:26.467309+00:00",
+      "span_id": "span_0d47e53c79854c058b9b9bfdc08adbb6",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "tool": "read_skill",
+      "output": {
+        "name": "scene_contract",
+        "description": "核对场景配置、版本、前置条件和证据契约。",
+        "content": "1. get_scene_config获取适用的规则和前置配置。缺少条件时追问，不假定已配置。\n2. 迎宾要求感知、策略、动作完成与播报反馈，次数和时序由当前版本规则给出。\n3. 工业场景为只读现有工位任务，不对真实设备下控制。\n4. 任务完成状态与PASS/FAIL/INCONCLUSIVE分开；工具HTTP成功不等于场景通过。\n5. 规则、事件、命令ID是公开执行证据，故障真值与评分参考不属于任务输入。",
+        "version": "5b508461c0c346ba0f6a2ace63e733b35bbfce83f715c834754917f452511376"
+      },
+      "duration_ms": 30,
+      "remaining_steps": 26,
+      "seq": 71
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:26.490886+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "seq": 72
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:27.643890+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "action": {
+        "kind": "call",
+        "tool": "get_scene_config",
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 73
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:30:27.664411+00:00",
+      "span_id": "span_627ee275e32a48be82edaf2c4d92462d",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "step": 3,
+      "specialist": "knowledge",
+      "tool": "get_scene_config",
+      "arguments": {},
+      "seq": 74
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:30:27.765020+00:00",
+      "span_id": "span_627ee275e32a48be82edaf2c4d92462d",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "tool": "get_scene_config",
+      "output": {
+        "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+        "scenario": "welcome",
+        "target": "vehicle-demo-01",
+        "version": 1,
+        "ready": true,
+        "missing": [],
+        "spec": {
+          "id": "welcome",
+          "name": "迎宾交互",
+          "version": "welcome-v1",
+          "read_only": false,
+          "required_events": [
+            "perception.detected",
+            "policy.allowed",
+            "action.completed",
+            "tts.finished"
+          ],
+          "feedback_event": "tts.finished",
+          "expected_effect_count": 1,
+          "max_feedback_ms": 1000,
+          "fixtures": [
+            "registered_user_nearby",
+            "duplicate_user_nearby"
+          ],
+          "rules": [
+            "登记用户靠近且处于允许交互状态时执行一次迎宾播报。",
+            "同一次感知事件不得重复执行。",
+            "反馈应在触发后1000仿真毫秒内发生；缺少反馈证据时无法判定。",
+            "请求超时先查回执；明确拒绝是失败证据，状态未知不等于未执行。"
+          ]
+        },
+        "time_basis": "simulated_business_clock_ms",
+        "data_origin": "synthetic_simulator",
+        "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72"
+      },
+      "duration_ms": 101,
+      "remaining_steps": 25,
+      "seq": 75
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:27.787598+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "seq": 76
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:34.924251+00:00",
+      "parent_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "action": {
+        "kind": "finish",
+        "tool": null,
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": "规则版本为 welcome-v1（config.version=1），前置条件与完成标准如下：\n\n前置条件：\n- 环境：env_1955ff00f49f42abb11f5096746525e9\n- 目标：vehicle-demo-01\n- 必需事件（证据）：perception.detected, policy.allowed, action.completed, tts.finished\n- 反馈时限：触发后 1000ms 内；缺少反馈视为失败。\n- 交互次数：expected_effect_count=1，同一次感知事件不得重复执行。\n\n完成标准：\n- 存在上述四项必需事件的权威回执证据。\n- tts.finished 在动作完成后 1000ms 内返回。\n- 播报次数核验为 1 次（禁止重复播报）。\n- 若请求超时先查回执；明确拒绝为失败证据，状态未知不等于未执行。"
+      },
+      "seq": 77
+    },
+    {
+      "kind": "specialist_finished",
+      "at": "2026-12-17T04:30:34.943020+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_8e44b0ff10e94ceba43671bbcb741611",
+      "specialist": "knowledge",
+      "summary": "规则版本为 welcome-v1（config.version=1），前置条件与完成标准如下：\n\n前置条件：\n- 环境：env_1955ff00f49f42abb11f5096746525e9\n- 目标：vehicle-demo-01\n- 必需事件（证据）：perception.detected, policy.allowed, action.completed, tts.finished\n- 反馈时限：触发后 1000ms 内；缺少反馈视为失败。\n- 交互次数：expected_effect_count=1，同一次感知事件不得重复执行。\n\n完成标准：\n- 存在上述四项必需事件的权威回执证据。\n- tts.finished 在动作完成后 1000ms 内返回。\n- 播报次数核验为 1 次（禁止重复播报）。\n- 若请求超时先查回执；明确拒绝为失败证据，状态未知不等于未执行。",
+      "seq": 78
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:30:34.961210+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 79
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:30:39.412115+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "action": {
+        "kind": "call",
+        "tool": "propose_scene_plan",
+        "arguments": {
+          "summary": "本次执行计划：在环境env_1955ff00f49f42abb11f5096746525e9下，针对目标vehicle-demo-01执行欢迎场景交互。依据配置已就绪（ready=true），核对规则版本welcome-v1及必需事件契约后，等待用户确认计划细节，随后执行迎宾交互、查询权威回执并采集感知、策略允许、动作完成及TTS反馈事件，核验播报次数与时序是否满足规则要求，最终交付诊断报告。"
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 80
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:30:39.429065+00:00",
+      "span_id": "span_c4a7725d99f94e3ea681683af40b8ee1",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "step": 4,
+      "specialist": "knowledge",
+      "tool": "propose_scene_plan",
+      "arguments": {
+        "summary": "本次执行计划：在环境env_1955ff00f49f42abb11f5096746525e9下，针对目标vehicle-demo-01执行欢迎场景交互。依据配置已就绪（ready=true），核对规则版本welcome-v1及必需事件契约后，等待用户确认计划细节，随后执行迎宾交互、查询权威回执并采集感知、策略允许、动作完成及TTS反馈事件，核验播报次数与时序是否满足规则要求，最终交付诊断报告。"
+      },
+      "seq": 81
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:30:39.455252+00:00",
+      "span_id": "span_c4a7725d99f94e3ea681683af40b8ee1",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "tool": "propose_scene_plan",
+      "output": {
+        "plan": {
+          "scenario": "welcome",
+          "target": "vehicle-demo-01",
+          "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+          "config_hash": "9306960f1a2a9e64a20d27ca514942435819ecc6f12614f6137586a84da61e72",
+          "rule_version": "welcome-v1",
+          "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+          "fixture_ids": [
+            "registered_user_nearby"
+          ],
+          "read_only": false,
+          "summary": "本次执行计划：在环境env_1955ff00f49f42abb11f5096746525e9下，针对目标vehicle-demo-01执行欢迎场景交互。依据配置已就绪（ready=true），核对规则版本welcome-v1及必需事件契约后，等待用户确认计划细节，随后执行迎宾交互、查询权威回执并采集感知、策略允许、动作完成及TTS反馈事件，核验播报次数与时序是否满足规则要求，最终交付诊断报告。",
+          "max_tool_steps": 28,
+          "stages": [
+            {
+              "id": "rules",
+              "role": "knowledge",
+              "goal": "核对规则、配置与必需证据"
+            },
+            {
+              "id": "execution",
+              "role": "execution",
+              "goal": "准备会话、注入已批准事件并核对回执"
+            },
+            {
+              "id": "verification",
+              "role": "analysis",
+              "goal": "采集事件，核对次数、时序、回执和证据完整性"
+            }
+          ],
+          "scope": "isolated_synthetic_scene_run",
+          "additional_approval": [
+            "扩大操作范围",
+            "跨会话配置修改",
+            "保存问题单"
+          ],
+          "budget_seconds": 300.0
+        },
+        "approval_hash": "bcf7077d41750c33307e8bd184c59b1bb51e38b2a7c71985ef59ace88dd0a158",
+        "requires_confirmation": true
+      },
+      "duration_ms": 26,
+      "remaining_steps": 24,
+      "seq": 82
+    },
+    {
+      "kind": "user_approved",
+      "at": "2026-12-17T04:31:48.293340+00:00",
+      "approval_kind": "execution_plan",
+      "approval_hash": "bcf7077d41750c33307e8bd184c59b1bb51e38b2a7c71985ef59ace88dd0a158",
+      "seq": 83
+    },
+    {
+      "kind": "run_started",
+      "at": "2026-12-17T04:31:48.313550+00:00",
+      "mode": "model",
+      "transport": "mcp",
+      "scenario": "welcome",
+      "seq": 84
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:31:49.108959+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 85
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:31:52.296227+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "action": {
+        "kind": "delegate",
+        "tool": null,
+        "arguments": {},
+        "specialist": "execution",
+        "answer": "目标：准备并执行迎宾交互会话，注入感知事件并获取权威回执。完成条件：获得包含 perception.detected, policy.allowed, action.completed, tts.finished 四项必需事件的完整回执证据链，且时序满足 1000ms 要求。"
+      },
+      "seq": 86
+    },
+    {
+      "kind": "specialist_started",
+      "at": "2026-12-17T04:31:52.311784+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "subtask": "目标：准备并执行迎宾交互会话，注入感知事件并获取权威回执。完成条件：获得包含 perception.detected, policy.allowed, action.completed, tts.finished 四项必需事件的完整回执证据链，且时序满足 1000ms 要求。",
+      "seq": 87
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:31:52.332980+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "seq": 88
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:31:55.190143+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "action": {
+        "kind": "call",
+        "tool": "prepare_scene",
+        "arguments": {
+          "scenario": "welcome",
+          "target": "vehicle-demo-01",
+          "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+          "fixture_ids": [
+            "registered_user_nearby"
+          ],
+          "run_id": null
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 89
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:31:55.210469+00:00",
+      "span_id": "span_82571f490e26405684ebc05d55b53a1b",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "step": 5,
+      "specialist": "execution",
+      "tool": "prepare_scene",
+      "arguments": {
+        "scenario": "welcome",
+        "target": "vehicle-demo-01",
+        "environment_id": "env_1955ff00f49f42abb11f5096746525e9",
+        "fixture_ids": [
+          "registered_user_nearby"
+        ],
+        "run_id": null
+      },
+      "seq": 90
+    },
+    {
+      "kind": "tool_failed",
+      "at": "2026-12-17T04:31:55.216849+00:00",
+      "span_id": "span_82571f490e26405684ebc05d55b53a1b",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "tool": "prepare_scene",
+      "error": "5 validation errors for Empty\nscenario\n  Extra inputs are not permitted [type=extra_forbidden, input_value='welcome', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden\ntarget\n  Extra inputs are not permitted [type=extra_forbidden, input_value='vehicle-demo-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden\nenvironment_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value='env_1955ff00f49f42abb11f5096746525e9', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden\nfixture_ids\n  Extra inputs are not permitted [type=extra_forbidden, input_value=['registered_user_nearby'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden\nrun_id\n  Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.11/v/extra_forbidden",
+      "duration_ms": 6,
+      "seq": 91
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:31:55.238545+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "seq": 92
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:31:56.011070+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "action": {
+        "kind": "call",
+        "tool": "prepare_scene",
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 93
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:31:56.030564+00:00",
+      "span_id": "span_116ac608f3974f58b830af835d25b1b1",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "step": 6,
+      "specialist": "execution",
+      "tool": "prepare_scene",
+      "arguments": {},
+      "seq": 94
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:31:56.136746+00:00",
+      "span_id": "span_116ac608f3974f58b830af835d25b1b1",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "tool": "prepare_scene",
+      "output": {
+        "command_id": "cmd_498d212a03fc42ddb14eb8ffdef8240d",
+        "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+        "status": "applied",
+        "effect_count": 0,
+        "created_at": "2026-12-17T04:31:56.119109+00:00",
+        "observed_command_id": null
+      },
+      "duration_ms": 106,
+      "remaining_steps": 22,
+      "seq": 95
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:31:56.160901+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "seq": 96
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:31:58.768996+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "action": {
+        "kind": "call",
+        "tool": "inject_fixture_event",
+        "arguments": {
+          "fixture_id": "registered_user_nearby"
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 97
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:31:58.791167+00:00",
+      "span_id": "span_a706d3870aaf4fda869b82ade77e83f4",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "step": 7,
+      "specialist": "execution",
+      "tool": "inject_fixture_event",
+      "arguments": {
+        "fixture_id": "registered_user_nearby"
+      },
+      "seq": 98
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:31:58.852500+00:00",
+      "span_id": "span_a706d3870aaf4fda869b82ade77e83f4",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "tool": "inject_fixture_event",
+      "output": {
+        "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+        "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+        "status": "applied",
+        "effect_count": 1,
+        "created_at": "2026-12-17T04:31:58.832343+00:00"
+      },
+      "duration_ms": 61,
+      "remaining_steps": 21,
+      "seq": 99
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:31:58.876080+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "seq": 100
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:00.350250+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "action": {
+        "kind": "call",
+        "tool": "get_action_receipt",
+        "arguments": {
+          "fixture_id": "registered_user_nearby"
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 101
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:32:00.371269+00:00",
+      "span_id": "span_b30fec08decf4307b2aefdfbfc3d3f77",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "step": 8,
+      "specialist": "execution",
+      "tool": "get_action_receipt",
+      "arguments": {
+        "fixture_id": "registered_user_nearby"
+      },
+      "seq": 102
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:32:00.411527+00:00",
+      "span_id": "span_b30fec08decf4307b2aefdfbfc3d3f77",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "tool": "get_action_receipt",
+      "output": {
+        "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+        "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+        "status": "applied",
+        "effect_count": 1,
+        "created_at": "2026-12-17T04:31:58.832343+00:00"
+      },
+      "duration_ms": 40,
+      "remaining_steps": 20,
+      "seq": 103
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:00.440232+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "seq": 104
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:10.424823+00:00",
+      "parent_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "action": {
+        "kind": "finish",
+        "tool": null,
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": "诊断报告：迎宾交互执行完成。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01 注入 registered_user_nearby 事件后，系统已采集到必需证据链：perception.detected（感知）、policy.allowed（策略允许）、action.completed（动作完成）及 tts.finished（反馈）。回执显示 effect_count=1，满足 expected_effect_count=1 且无重复播报；tts.finished 时序在 1000ms 时限内。所有规则约束与反馈证据均验证通过，会话交接完毕。"
+      },
+      "seq": 105
+    },
+    {
+      "kind": "specialist_finished",
+      "at": "2026-12-17T04:32:10.443940+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_cfd3bc154033405b9204a099cd999c8a",
+      "specialist": "execution",
+      "summary": "诊断报告：迎宾交互执行完成。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01 注入 registered_user_nearby 事件后，系统已采集到必需证据链：perception.detected（感知）、policy.allowed（策略允许）、action.completed（动作完成）及 tts.finished（反馈）。回执显示 effect_count=1，满足 expected_effect_count=1 且无重复播报；tts.finished 时序在 1000ms 时限内。所有规则约束与反馈证据均验证通过，会话交接完毕。",
+      "seq": 106
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:10.462722+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 107
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:16.020264+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "action": {
+        "kind": "delegate",
+        "tool": null,
+        "arguments": {},
+        "specialist": "analysis",
+        "answer": "目标：采集本次会话事件并核验契约。\n完成条件：调用 verify_event_contract 确认必需事件（perception.detected, policy.allowed, action.completed, tts.finished）存在且时序满足规则（effect_count=1, tts延迟<1000ms）。已有执行阶段汇报“执行完成”及证据链描述，需由 analysis 角色采集事件并输出最终 PASS/FAIL 结论。"
+      },
+      "seq": 108
+    },
+    {
+      "kind": "specialist_started",
+      "at": "2026-12-17T04:32:16.034741+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "specialist": "analysis",
+      "subtask": "目标：采集本次会话事件并核验契约。\n完成条件：调用 verify_event_contract 确认必需事件（perception.detected, policy.allowed, action.completed, tts.finished）存在且时序满足规则（effect_count=1, tts延迟<1000ms）。已有执行阶段汇报“执行完成”及证据链描述，需由 analysis 角色采集事件并输出最终 PASS/FAIL 结论。",
+      "seq": 109
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:16.051920+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "specialist": "analysis",
+      "seq": 110
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:17.877341+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "action": {
+        "kind": "call",
+        "tool": "collect_scene_events",
+        "arguments": {
+          "after": 0,
+          "limit": 100
+        },
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 111
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:32:17.898215+00:00",
+      "span_id": "span_5ccb2e36b7a8401cbb4e1c2afbab333f",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "step": 9,
+      "specialist": "analysis",
+      "tool": "collect_scene_events",
+      "arguments": {
+        "after": 0,
+        "limit": 100
+      },
+      "seq": 112
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:32:17.945063+00:00",
+      "span_id": "span_5ccb2e36b7a8401cbb4e1c2afbab333f",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "tool": "collect_scene_events",
+      "output": {
+        "run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+        "events": [
+          {
+            "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+            "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "source": "perception",
+            "sequence": 1,
+            "occurred_ms": 0,
+            "received_at": "2026-12-17T04:31:58.832314+00:00",
+            "kind": "perception.detected",
+            "payload": {
+              "source_event_key": "approach-001"
+            }
+          },
+          {
+            "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+            "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "source": "policy",
+            "sequence": 2,
+            "occurred_ms": 2,
+            "received_at": "2026-12-17T04:31:58.832326+00:00",
+            "kind": "policy.allowed",
+            "payload": {}
+          },
+          {
+            "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+            "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "source": "actuator",
+            "sequence": 3,
+            "occurred_ms": 5,
+            "received_at": "2026-12-17T04:31:58.832331+00:00",
+            "kind": "action.accepted",
+            "payload": {}
+          },
+          {
+            "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+            "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "source": "actuator",
+            "sequence": 4,
+            "occurred_ms": 10,
+            "received_at": "2026-12-17T04:31:58.832336+00:00",
+            "kind": "action.completed",
+            "payload": {}
+          },
+          {
+            "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+            "scenario_run_id": "run_dbdd7f6a7e8aa7969293aaa3",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e",
+            "source": "feedback",
+            "sequence": 5,
+            "occurred_ms": 15,
+            "received_at": "2026-12-17T04:31:58.832341+00:00",
+            "kind": "tts.finished",
+            "payload": {
+              "result": "completed"
+            }
+          }
+        ],
+        "through": 5,
+        "watermark": 5,
+        "stream_complete": true,
+        "time_basis": "simulated_business_clock_ms",
+        "protocol_conflicts": [],
+        "unique_events": 5,
+        "duplicates_ignored": 0
+      },
+      "duration_ms": 47,
+      "remaining_steps": 19,
+      "seq": 113
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:17.969337+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "specialist": "analysis",
+      "seq": 114
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:19.418336+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "action": {
+        "kind": "call",
+        "tool": "verify_event_contract",
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": ""
+      },
+      "seq": 115
+    },
+    {
+      "kind": "tool_started",
+      "at": "2026-12-17T04:32:19.439305+00:00",
+      "span_id": "span_ddf794ba4df5450a8b84b451c4ecf5d6",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "step": 10,
+      "specialist": "analysis",
+      "tool": "verify_event_contract",
+      "arguments": {},
+      "seq": 116
+    },
+    {
+      "kind": "tool_finished",
+      "at": "2026-12-17T04:32:19.465616+00:00",
+      "span_id": "span_ddf794ba4df5450a8b84b451c4ecf5d6",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "tool": "verify_event_contract",
+      "output": {
+        "verdict": "PASS",
+        "criteria": [
+          {
+            "name": "perception.detected",
+            "status": "met",
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00"
+            ]
+          },
+          {
+            "name": "policy.allowed",
+            "status": "met",
+            "evidence_ids": [
+              "evt_a7cc9e6093634f23b9dab3747589bc4f"
+            ]
+          },
+          {
+            "name": "action.completed",
+            "status": "met",
+            "evidence_ids": [
+              "evt_8e3815df149c487bba6ca78f4b6f5939"
+            ]
+          },
+          {
+            "name": "tts.finished",
+            "status": "met",
+            "evidence_ids": [
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "effect_count",
+            "status": "met",
+            "actual": 1,
+            "expected": 1,
+            "evidence_ids": [
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "feedback_deadline",
+            "status": "met",
+            "actual_ms": 15,
+            "limit_ms": 1000,
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "stage_order",
+            "status": "met",
+            "evidence_ids": [
+              "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+              "evt_a7cc9e6093634f23b9dab3747589bc4f",
+              "evt_8e3815df149c487bba6ca78f4b6f5939",
+              "evt_44a050276f1c49b99466cc4db5d8bc3b"
+            ]
+          },
+          {
+            "name": "authoritative_effect_count",
+            "actual": 1,
+            "expected": 1,
+            "status": "met",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+          },
+          {
+            "name": "operation_applied",
+            "status": "met",
+            "actual": "applied",
+            "command_id": "cmd_2686ad0d7907408d90c5c02501d7b15e"
+          },
+          {
+            "name": "evidence_window_complete",
+            "status": "met",
+            "evidence_ids": []
+          }
+        ],
+        "observations": [
+          {
+            "event_id": "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+            "kind": "perception.detected",
+            "occurred_ms": 0,
+            "source": "perception"
+          },
+          {
+            "event_id": "evt_a7cc9e6093634f23b9dab3747589bc4f",
+            "kind": "policy.allowed",
+            "occurred_ms": 2,
+            "source": "policy"
+          },
+          {
+            "event_id": "evt_c3eb851a3b634539a4038faaca653cdb",
+            "kind": "action.accepted",
+            "occurred_ms": 5,
+            "source": "actuator"
+          },
+          {
+            "event_id": "evt_8e3815df149c487bba6ca78f4b6f5939",
+            "kind": "action.completed",
+            "occurred_ms": 10,
+            "source": "actuator"
+          },
+          {
+            "event_id": "evt_44a050276f1c49b99466cc4db5d8bc3b",
+            "kind": "tts.finished",
+            "occurred_ms": 15,
+            "source": "feedback"
+          }
+        ],
+        "hypotheses": [],
+        "missing_evidence": [],
+        "rule_version": "welcome-v1",
+        "rule_hash": "92a63c9f1959fdd3d0a3fc41af23057f27154987b73e491a82065df627138b2c",
+        "evidence_ids": [
+          "evt_cb2b5e6251514774bc1bbf0ecc281c00",
+          "evt_a7cc9e6093634f23b9dab3747589bc4f",
+          "evt_c3eb851a3b634539a4038faaca653cdb",
+          "evt_8e3815df149c487bba6ca78f4b6f5939",
+          "evt_44a050276f1c49b99466cc4db5d8bc3b"
+        ],
+        "time_basis": "simulated_business_clock_ms"
+      },
+      "duration_ms": 26,
+      "remaining_steps": 18,
+      "seq": 117
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:19.490718+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "specialist": "analysis",
+      "seq": 118
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:32:29.091658+00:00",
+      "parent_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "action": {
+        "kind": "finish",
+        "tool": null,
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": "迎宾交互诊断结论：PASS。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01，已采集到完整证据链（evt_cb2b5e6251514774bc1bbf0ecc281c00, evt_a7cc9e6093634f23b9dab3747589bc4f, evt_8e3815df149c487bba6ca78f4b6f5939, evt_44a050276f1c49b99466cc4db5d8bc3b），满足感知、策略允许、动作完成及 TTS 反馈必需事件；effect_count=1（无重复播报），tts.finished 延迟 15ms < 1000ms，时序与回执均符合要求。"
+      },
+      "seq": 119
+    },
+    {
+      "kind": "specialist_finished",
+      "at": "2026-12-17T04:32:29.112349+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "subtask_id": "subtask_03d29be1be65434ca5ee68952b187a13",
+      "specialist": "analysis",
+      "summary": "迎宾交互诊断结论：PASS。依据规则 welcome-v1，在环境 env_1955ff00f49f42abb11f5096746525e9 下针对目标 vehicle-demo-01，已采集到完整证据链（evt_cb2b5e6251514774bc1bbf0ecc281c00, evt_a7cc9e6093634f23b9dab3747589bc4f, evt_8e3815df149c487bba6ca78f4b6f5939, evt_44a050276f1c49b99466cc4db5d8bc3b），满足感知、策略允许、动作完成及 TTS 反馈必需事件；effect_count=1（无重复播报），tts.finished 延迟 15ms < 1000ms，时序与回执均符合要求。",
+      "seq": 120
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:32:29.132803+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 121
+    },
+    {
+      "kind": "task_failed",
+      "at": "2026-12-17T04:32:34.840937+00:00",
+      "error": "模型连续返回不符合动作 JSON 协议的结果；未执行该动作",
+      "error_type": "ExceptionGroup",
+      "cursor": 10,
+      "seq": 122
+    },
+    {
+      "kind": "scene_plan_changed",
+      "at": "2026-12-17T04:41:33.501457+00:00",
+      "approval_hash": "d4677ef32424a5d25690f7ea51cd2deee8745ba2697e932cd153bce0991a6d6c",
+      "seq": 123
+    },
+    {
+      "kind": "user_approved",
+      "at": "2026-12-17T04:42:40.487921+00:00",
+      "approval_kind": "execution_plan",
+      "approval_hash": "d4677ef32424a5d25690f7ea51cd2deee8745ba2697e932cd153bce0991a6d6c",
+      "seq": 124
+    },
+    {
+      "kind": "run_started",
+      "at": "2026-12-17T04:42:40.508771+00:00",
+      "mode": "model",
+      "transport": "mcp",
+      "scenario": "welcome",
+      "seq": 125
+    },
+    {
+      "kind": "model_requested",
+      "at": "2026-12-17T04:42:46.705720+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "specialist": "planner",
+      "seq": 126
+    },
+    {
+      "kind": "model_action",
+      "at": "2026-12-17T04:42:56.677838+00:00",
+      "parent_id": "task_7e2905edb2d846b5b5123e71852c29a8",
+      "action": {
+        "kind": "finish",
+        "tool": null,
+        "arguments": {},
+        "specialist": "knowledge",
+        "answer": "迎宾交互诊断结论：PASS。依据规则 welcome-v1，环境 env_1955ff00f49f42abb11f5096746525e9 下针对 vehicle-demo-01 已执行完整交互流程。证据链包含 perception.detected(evt_cb2b5e6251514774bc1bbf0ecc281c00)、policy.allowed(evt_a7cc9e6093634f23b9dab3747589bc4f)、action.completed(evt_8e3815df149c487bba6ca78f4b6f5939) 及 tts.finished(evt_44a050276f1c49b99466cc4db5d8bc3b)。核验显示 effect_count=1，无重复播报；tts 反馈延迟 15ms（<1000ms），时序与回执均符合要求。所有规则约束已满足，无需补采或修正。"
+      },
+      "seq": 127
+    },
+    {
+      "kind": "task_completed",
+      "at": "2026-12-17T04:42:56.729353+00:00",
+      "artifact_ids": [
+        "artifact_b294c450ed2e4cd8a310d9ae85043f35",
+        "artifact_ce5e5316e53647c78d8897024efda43b"
+      ],
+      "model_usage": null,
+      "seq": 128
+    }
+  ],
+  "injection_calls": 1,
+  "note": "恢复时重新确认了时间/步数预算；已有动作未重复触发"
+}

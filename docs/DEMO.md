@@ -1,5 +1,29 @@
 # 演示与 API
 
+## ScenePilot 本地模型演示
+
+按 [LM Studio 说明](LM_STUDIO.md) 启动本机 Qwen、独立仿真服务和工作台。网页默认显示当前模型 `qwen/qwen3.5-9b`。
+
+1. 选择“迎宾交互仿真”，输入检查目标，可导入场景规则资料。
+2. 提交后规范 Agent 核对配置，展示目标、规则版本、事件范围与预算。修改计划会撤销旧确认。
+3. 点击“确认计划并自动执行”。执行 Agent 准备会话、触发合成事件、查询回执；诊断 Agent 采集和核验事件。
+4. 展示任务状态、业务判定、角色交接、事件时间线与下载文件。明确说明事件毫秒为仿真业务时间。
+5. 在“仿真环境与事件范围”切换响应丢失、反馈缺失等条件，观察实际工具路径变化。故障条件不会传给 Agent。
+6. 选择“工业工位只读核验”，验证相同运行时可以检查已有任务，工具不下发设备控制。
+
+四条命令行复现：
+
+```powershell
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/demo-normal scene-demo --mode model --approve
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/demo-recovery scene-demo --mode model --approve --condition response_lost
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/demo-missing scene-demo --mode model --approve --condition feedback_missing
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/demo-industrial scene-demo --mode model --approve --scenario industrial --goal '只读核验工位已有任务的回执、执行和反馈，交付证据诊断报告'
+```
+
+问题单演示额外加 `--record`，会在生成草稿后再次暂停；`--approve-issue` 是另一次明确批准，仅用于自建演示。执行计划确认不能替代问题单确认。
+
+场景接口包括 `/api/scenes`、`/api/scene-environments`、`/api/tasks/{id}/scene-plan`；复用原任务、确认、事件与产物接口。`/docs` 动态展示当前 OpenAPI。评测 suite 使用 `scene` 或 `scene_bad_cases`，本地模型类型为 `model`。
+
 ## 三分钟网页演示
 
 1. 启动服务并打开 <http://127.0.0.1:8765>，点击“导入演示资料”。所有资料均为合成数据。

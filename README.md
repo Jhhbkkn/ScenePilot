@@ -1,8 +1,21 @@
-# Task Desk · 通用任务助手
+# ScenePilot｜智能交互任务执行与诊断系统
 
 基于 [fast-agent](https://github.com/evalstate/fast-agent) 的个人二开项目。用户上传资料、提出目标，助手检索依据、分析表格，通过受控 MCP 工具生成报告和待确认的业务记录。知识检索、数据分析、任务执行三个 Agent 可以独立选择，也可以由主助手调用。
 
 重点扩展是任务运行底座、资料与版本管理、Prompt/Skill 装配、确认与恢复、Trace、独立评测和 Bad Case 回流。上游提供模型接入能力；本项目通过 MCP SDK 连接私有 stdio 工具服务。原有两工具评测演示保留为历史示例，业务入口已经迁移到 `assistant_app`。
+
+
+当前业务主线为迎宾交互仿真：规范 Agent 核对规则，执行与恢复 Agent 按一次确认的范围操作，诊断 Agent 核验回执和事件。另有工业工位只读适配。任务状态与 PASS/FAIL/INCONCLUSIVE 分别展示，仿真规则不代表企业内部协议。
+
+```powershell
+# 两个终端分别启动
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/simulator simulator
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/workbench serve
+# 实际本地模型 + MCP + HTTP，批准本次隔离计划
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app --data var/scene-demo scene-demo --mode model --approve
+```
+
+[开发计划](docs/DEVELOPMENT_PLAN.md) · [场景架构](docs/SCENE_ARCHITECTURE.md) · [LM Studio 配置与验证](docs/LM_STUDIO.md)
 
 ## 本地运行
 
@@ -14,7 +27,7 @@ python -m venv .venv-workbench
 .venv-workbench/Scripts/python.exe -m assistant_app serve
 ```
 
-打开 <http://127.0.0.1:8765>，点击“导入演示资料”，选择示例任务即可体验。接口文档在 <http://127.0.0.1:8765/docs>。默认离线固定流程无需模型密钥；模型规划模式使用 `fastagent.config.yaml` 中的实际端点。
+打开 <http://127.0.0.1:8765>，点击“导入演示资料”，选择示例任务即可体验。接口文档在 <http://127.0.0.1:8765/docs>。默认离线固定流程无需模型密钥；模型规划默认连接本机 LM Studio 的 Qwen，读取 `fastagent.lmstudio.config.yaml`；原云端配置保留。场景任务还需单独启动仿真服务，详见 [本地模型接入](docs/LM_STUDIO.md)。
 
 密钥使用被 Git 忽略的 `fastagent.secrets.yaml`：
 
@@ -33,11 +46,11 @@ generic:
 | 资料与数据 | MD/TXT、文本 PDF、CSV/JSON；解析预览、去重、版本、原始文件、列类型与缺失值概况 |
 | 业务助手 | 主助手 + 三个专长 Agent；角色 Prompt、按需读取的 SKILL.md、工具白名单、输出约定、资料范围 |
 | 评测与回归 | 独立输入与参考断言、隔离前置数据、分类结果、版本比较、人工审核 Bad Case、可选独立模型评分 |
-| 工具与可靠性 | 8 个受控 MCP 工具；本地业务 API；草稿哈希确认、原子幂等写入、检查点、重启后中断恢复 |
+| 工具与可靠性 | 17 个受控 MCP 工具（8 个通用 + 9 个场景）；本地业务 API；草稿哈希确认、原子幂等写入、检查点、重启后中断恢复 |
 
 模型模式由 fast-agent 分别创建主助手与专长 Agent，选择结构化动作，再交给应用执行工具。离线模式是确定性演示，不具有自然语言规划能力，也不代表模型协作效果。
 
-默认关键词检索包含中文二元切词与来源引用。可配置 OpenAI 兼容 embedding 接口启用混合检索；索引/调用失败会明确记录关键词回退。当前没有配置真实 embedding 端点，不能宣称已验证向量召回质量。详见 [配置与业务扩展](docs/EXTENDING.md)。
+默认关键词检索包含中文二元切词与来源引用。可配置 OpenAI 兼容 embedding 接口启用混合检索；索引/调用失败会明确记录关键词回退。本机 LM Studio 的 Nomic embedding 已验证接口和 768 维输出；未评估中文语义召回质量。详见 [配置与业务扩展](docs/EXTENDING.md)。
 
 ## 命令行演示与验证
 

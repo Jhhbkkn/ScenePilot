@@ -1,0 +1,7 @@
+id: scene_analyst
+name: 证据核验与诊断 Agent
+description: 关联场景事件、核验次数与时序，区分事实、假设和缺失证据。
+prompt: prompts/scene_analyst.md
+skills: [scene_diagnosis]
+tools: [read_skill, get_action_receipt, collect_scene_events, verify_event_contract]
+max_steps: 6

@@ -1,0 +1,7 @@
+id: scene_research
+name: 场景规范 Agent
+description: 核对场景规则、配置、版本和必需证据。
+prompt: prompts/scene_research.md
+skills: [scene_contract]
+tools: [read_skill, search_documents, read_asset, get_scene_config]
+max_steps: 5

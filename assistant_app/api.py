@@ -19,6 +19,8 @@ from assistant_app.config import ROOT, Settings
 from assistant_app.models import Approval, BadCaseInput, Draft, ReviewInput, Supplement, TaskRequest, digest, now, uid
 from assistant_app.runtime import TaskManager, redact
 from assistant_app.store import Conflict, Store
+from assistant_app.scene.contracts import EnvironmentInput, ReadyInput, ScenePlanEdit, scene_spec
+from assistant_app.scene.client import SceneClient
 
 
 class InstanceLock:
@@ -73,7 +75,31 @@ def create_app(settings: Settings | None = None):
         finally:
             lock.close()
 
-    app = FastAPI(title="Task Desk · 通用任务助手", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="ScenePilot · 智能交互任务执行与诊断系统", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+
+    @app.get("/api/scenes")
+    async def scene_catalog():
+        return {"scenarios": [scene_spec("welcome"), scene_spec("industrial")],
+                "conditions": EnvironmentInput.model_json_schema()["properties"]["condition"]["enum"],
+                "data_origin": "synthetic_simulator"}
+
+    @app.post("/api/scene-environments", status_code=201)
+    async def scene_environment(body: EnvironmentInput, request: Request):
+        value = await asyncio.to_thread(SceneClient(settings, request.state.workspace, "operator").create_environment, body.condition)
+        request.app.state.store.put("scene_environment", {"id": value["environment_id"], "workspace": request.state.workspace,
+                                      "created_at": now(), "condition": body.condition})
+        return value
+
+    @app.put("/api/scene-environments/{id}/readiness")
+    async def scene_ready(id: str, body: ReadyInput, request: Request):
+        request.app.state.store.get("scene_environment", id, request.state.workspace)
+        client = SceneClient(settings, request.state.workspace, "operator")
+        return await asyncio.to_thread(client.request, "PUT", f"/admin/environments/{id}/readiness", body=body.model_dump(), admin=True)
+
+    @app.put("/api/tasks/{id}/scene-plan")
+    async def scene_plan(id: str, body: ScenePlanEdit, request: Request):
+        from assistant_app.scene.runtime import edit_plan
+        return public_task(edit_plan(request.app.state.manager, id, request.state.workspace, body))
 
     @app.middleware("http")
     async def guard(request, call_next):
@@ -116,9 +142,10 @@ def create_app(settings: Settings | None = None):
     @app.get("/api/configs")
     async def configs(request: Request):
         from assistant_app.embeddings import configuration
+        from assistant_app.model_support import model_identity
         return {"agents": request.app.state.manager.registry.agents(), "shell_enabled": False, "web_browsing_enabled": False,
                 "mode_note": "offline 为确定性演示；model 使用 fast-agent 真实模型，MCP 由应用受控执行。",
-                "retrieval": configuration()}
+                "retrieval": configuration(), "model": model_identity()}
 
     @app.get("/api/assets/{id}/source")
     async def source(id: str, request: Request):
@@ -227,6 +254,23 @@ def create_app(settings: Settings | None = None):
                 "approve": task.approved_hash is not None,
                 "change_draft": task.draft if edited else None,
                 "config": task.config, "expected": None, "history": []}
+        if task.request.scene:
+            scene_request = task.request.scene
+            plan = task.scene.get("plan") or {}
+            if plan:
+                case["request"]["scene"]["max_tool_steps"] = plan["max_tool_steps"]
+                if not plan["read_only"]:
+                    case["request"]["scene"]["fixture_ids"] = plan["fixture_ids"]
+            try:
+                control = request.app.state.store.get("scene_environment", scene_request.environment_id, request.state.workspace)
+                condition = control["condition"]
+            except KeyError:
+                if scene_request.environment_id != "default":
+                    raise ValueError("该任务未保存仿真环境初态，无法生成可复现的场景回归样例")
+                condition = "normal"
+            case["scene_control"] = {"condition": condition, "scenario": scene_request.scenario,
+                                     "duplicate": "duplicate_user_nearby" in case["request"]["scene"]["fixture_ids"],
+                                     "budget_seconds": plan.get("budget_seconds", settings.task_timeout), "issue": bool(task.request.options.get("create_record"))}
         request.app.state.store.put("bad_case", case)
         return {k: v for k, v in case.items() if k not in ("snapshots", "config")}
 
@@ -251,7 +295,11 @@ def create_app(settings: Settings | None = None):
         if len(request.app.state.jobs) >= 1:
             raise Conflict("已有评测在运行，请等待当前评测结束")
         body = await request.json()
-        value, job = start_evaluation(request.app.state.store, settings, request.state.workspace, body)
+        if body.get("suite") in ("scene", "scene_bad_cases"):
+            from assistant_app.scene.evaluation import start_scene_evaluation
+            value, job = start_scene_evaluation(request.app.state.store, settings, request.state.workspace, body)
+        else:
+            value, job = start_evaluation(request.app.state.store, settings, request.state.workspace, body)
         request.app.state.jobs.add(job)
         job.add_done_callback(request.app.state.jobs.discard)
         return value
@@ -277,6 +325,11 @@ def create_app(settings: Settings | None = None):
             if file.suffix in (".md", ".csv", ".json"):
                 imported.append(Assets.public(request.app.state.assets.import_file(request.state.workspace, file.name, file.read_bytes())))
         return imported
+
+    @app.post("/api/scene-demo-data")
+    async def scene_demo_data(request: Request):
+        return [Assets.public(request.app.state.assets.import_file(request.state.workspace, p.name, p.read_bytes()))
+                for p in sorted((ROOT / "demo" / "scene").glob("*.md"))]
 
     app.mount("/static", StaticFiles(directory=ROOT / "assistant_app" / "static", check_dir=False), name="static")
 

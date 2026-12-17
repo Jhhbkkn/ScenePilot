@@ -1,0 +1,7 @@
+id: scene_executor
+name: 执行与恢复 Agent
+description: 在已确认的隔离范围中准备会话、触发事件、核对动作回执。
+prompt: prompts/scene_executor.md
+skills: [scene_execution]
+tools: [read_skill, get_scene_config, prepare_scene, inject_fixture_event, get_action_receipt, prepare_issue, create_issue]
+max_steps: 8

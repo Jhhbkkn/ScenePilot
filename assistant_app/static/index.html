@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Task Desk · 通用任务助手</title><link rel="stylesheet" href="/static/style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ScenePilot · 智能交互任务执行与诊断系统</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <aside class="sidebar">
-  <a class="brand" href="/"><span class="brand-icon">T</span><span>Task Desk<small>AGENT WORKSPACE</small></span></a>
+  <a class="brand" href="/"><span class="brand-icon">S</span><span>ScenePilot<small>INTELLIGENT INTERACTION</small></span></a>
   <div class="nav-label">工作空间</div>
   <nav><button class="nav-item active" data-view="tasks"><span>◈</span>任务工作台</button><button class="nav-item" data-view="data"><span>▤</span>资料与数据</button><button class="nav-item" data-view="capabilities"><span>⌘</span>能力与业务助手</button><button class="nav-item" data-view="evaluations"><span>◷</span>评测与回归</button></nav>
   <div class="sidebar-note"><span class="live-dot"></span>受控工具执行<small>资料 · 数据分析 · MCP / API</small></div>
@@ -13,16 +13,18 @@
 <main>
   <header class="topbar"><span id="breadcrumb">工作空间 / 任务工作台</span><div><span class="local-badge">本地单用户</span><button id="load-demo" class="ghost">导入演示资料</button></div></header>
   <section id="view-tasks" class="view active">
-    <div class="page-heading"><div><div class="eyebrow">FROM INTENT TO OUTCOME</div><h1>把目标，交给助手。</h1><p>连接资料与工具，让每一步执行都有依据。</p></div><span class="pill">MCP 原生工具链</span></div>
+    <div class="page-heading"><div><div class="eyebrow">PLAN. EXECUTE. VERIFY.</div><h1>执行交互任务，追溯每个结果。</h1><p>一次确认计划，自动执行、取证与核验。</p></div><span class="pill">独立仿真 · 真实工具链</span></div>
     <div class="workspace-grid">
       <div class="main-column">
         <section class="card composer"><div class="card-heading"><h2>开始一个任务</h2><span>01 / 目标与资料</span></div>
-          <textarea id="goal" rows="4" placeholder="例如：根据产品说明回答问题，分析问题记录，并生成处理草稿。"></textarea>
+          <textarea id="goal" rows="4" placeholder="描述本次检查目标">按迎宾规则核对配置，执行一次迎宾交互，查询权威回执并采集事件，核验播报次数与时序，交付诊断报告。</textarea>
+          <div class="scene-selector form-row"><label>场景<select id="scene-kind"><option value="welcome">迎宾交互仿真</option><option value="industrial">工业工位只读核验</option><option value="">通用资料与数据任务</option></select></label><label>目标设备<input id="scene-target" value="vehicle-demo-01" maxlength="64"></label></div>
+          <details id="scene-controls"><summary>仿真环境与事件范围</summary><p class="muted">自建合成环境；不连接真实设备。故障设置由测试管理端保管，不提供给 Agent。</p><label>测试环境<select id="scene-condition"><option value="normal">正常执行</option><option value="response_lost">动作已执行、响应丢失</option><option value="feedback_missing">反馈缺失</option><option value="permission_denied">权限拒绝</option><option value="state_unknown">操作状态未知</option><option value="duplicate_execution">重复执行异常</option><option value="late_feedback">反馈超时</option><option value="reordered_events">事件到达乱序</option><option value="event_conflict">同 ID 事件冲突</option><option value="missing_config">缺少前置配置</option></select></label><label class="checkbox"><input id="scene-duplicate" type="checkbox">追加一次同源感知事件，验证业务去重</label><button id="load-scene-data" class="ghost" type="button">导入场景规则资料</button></details>
           <div class="suggestions"><button data-example="docs">查找资料依据 ↗</button><button data-example="analysis">分析表格数据 ↗</button><button data-example="workflow">生成处理草稿 ↗</button></div>
-          <div class="form-row"><label>业务助手<select id="agent"></select></label><label>运行模式<select id="mode"><option value="offline">离线演示 · 固定流程</option><option value="model">模型规划 · fast-agent</option></select></label></div>
+          <div class="form-row"><label>业务助手<select id="agent"></select></label><label>运行模式<select id="mode"><option value="offline">离线演示 · 固定流程</option><option value="model" selected>模型规划 · fast-agent</option></select></label></div>
           <div class="asset-picker"><strong>本次使用的资料</strong><div id="asset-choices" class="asset-choices"></div></div>
           <details><summary>分析条件与业务操作</summary><div class="form-row"><label>检索问题<input id="query" placeholder="可留空，使用任务目标"></label><label>分组列<input id="group-by" placeholder="例如 category"></label><label>数值列<input id="value-column" placeholder="例如 duration"></label></div><label>筛选条件（可选 JSON）<input id="filters" placeholder='[{"column":"status","op":"eq","value":"open"}]'></label><label class="checkbox"><input type="checkbox" id="create-record">生成处理草稿，提交前由我确认</label></details>
-          <div class="composer-footer"><small id="mode-hint">离线演示用于验证工具流程，不代表模型效果。</small><button id="submit-task" class="primary">开始执行 <span>→</span></button></div>
+          <div class="composer-footer"><small id="mode-hint">模型规划使用当前模型配置；离线演示不代表模型效果。</small><button id="submit-task" class="primary">开始执行 <span>→</span></button></div>
         </section>
         <section id="task-detail" class="card task-detail"><div class="empty-state"><div class="empty-icon">✧</div><h3>结果从这里开始</h3><p>提交任务后，查看进度、证据、报告与需要确认的操作。</p></div></section>
       </div>
@@ -45,5 +47,5 @@
   </section>
   <div id="toast" role="status" class="toast hidden"></div>
 </main>
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js" defer></script><script src="/static/scenes.js" defer></script>
 </body></html>

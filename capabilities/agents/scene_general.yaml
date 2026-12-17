@@ -1,0 +1,9 @@
+id: scene_general
+name: ScenePilot 场景任务助手
+description: 组织规范、执行与诊断 Agent，按一次确认计划完成隔离场景任务。
+prompt: prompts/scene_general.md
+skills: [scene_contract, scene_execution, scene_diagnosis]
+tools: [read_skill, search_documents, read_asset, get_scene_config, propose_scene_plan, prepare_scene, inject_fixture_event, get_action_receipt, collect_scene_events, verify_event_contract, prepare_issue, create_issue]
+max_steps: 40
+output_contract: 给出确定性判定、规则版本、事件证据、回执、候选原因和缺失证据；任务完成不等于场景通过。
+evaluation_categories: [scene, collaboration, recovery]

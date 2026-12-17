@@ -78,10 +78,24 @@ prepare_record 只用于用户明确要求创建业务记录/处理单的任务�
 需要写入时先 prepare_record，应用将暂停等待用户确认。submit_record 只能提交已确认的当前草稿。
 若 approval_state.approved=true 且已有草稿但尚无提交回执，应提交当前草稿，不要重新 prepare_record 使确认失效。
 不输出思维链，仅输出选定动作或结果。不编造文件、执行成功、引用和计算数值。
+answer 用约200字交接关键结论和证据ID；完整证据报告由应用生成，避免在动作JSON中复写整份报告。
 需要委派时返回 kind=delegate，specialist 指定角色，answer 写清子任务目标；专长 Agent 会独立决定下一步动作。
 """
     kwargs = {"model": os.environ["TASK_DESK_MODEL"]} if os.getenv("TASK_DESK_MODEL") else {}
-    kwargs["request_params"] = RequestParams(use_history=False, max_iterations=1, response_format={"type": "json_object"})
+    if task.scene is not None:
+        start = instruction.index("prepare_record 只用于")
+        end = instruction.index("不输出思维链", start)
+        instruction = instruction[:start] + "场景执行先 propose_scene_plan 等待用户确认。确认后继续执行、查回执和核验，不必再确认范围内动作。\nprepare_issue 仅在用户要求问题单时调用，create_issue 必须另经草稿确认。\n" + instruction[end:]
+    from assistant_app.model_support import model_parameters
+    parameters = model_parameters()
+    metadata = {}
+    response_format = {"type": "json_object"}
+    if parameters.get("provider") == "lmstudio" and parameters.get("disable_thinking", True):
+        metadata["extra_body"] = {"reasoning_effort": "none"}
+    if parameters.get("provider") == "lmstudio":
+        response_format = {"type": "json_schema", "json_schema": {"name": "agent_action", "schema": Action.model_json_schema(), "strict": False}}
+    kwargs["request_params"] = RequestParams(use_history=False, max_iterations=1, maxTokens=int(parameters.get("max_tokens", 2048)),
+                                            response_format=response_format, metadata=metadata or None)
 
     @fast.agent(name="planner", instruction=instruction, servers=[], use_history=False, human_input=False, **kwargs)
     async def configure():
@@ -95,9 +109,43 @@ prepare_record 只用于用户明确要求创建业务记录/处理单的任务�
     async with fast.run() as agent:
         async def decide(context, specialist=None):
             target = getattr(agent, f"{specialist}_agent") if specialist else agent.planner
-            payload = {**context, "response_schema": Action.model_json_schema(), "response_note": "只返回一个动作 JSON 对象"}
+            if parameters.get("provider") == "lmstudio" and "completed_steps" in context:
+                context = {**context, "tools":[{k:t[k] for k in ("name","description","input_schema")} for t in context["tools"]],
+                           "completed_steps":[o if o["tool"] != "read_skill" else {"tool":"read_skill", "output":{"name":o["output"]["name"],"version":o["output"]["version"]}}
+                                              for o in context["completed_steps"]]}
+            schema = Action.model_json_schema()
+            contract = context.get("decision_contract")
+            if not contract and parameters.get("provider") == "lmstudio":
+                contract = {"kinds":["call", "finish", "ask"] + ([] if specialist else ["delegate"]),
+                            "roles":["knowledge", "analysis", "execution"]}
+            if contract:
+                branches = []
+                for tool in context["tools"]:
+                    tool_schema = tool["input_schema"]
+                    if parameters.get("provider") == "lmstudio" and tool["name"] in ("propose_scene_plan", "prepare_issue"):
+                        import copy
+                        tool_schema = copy.deepcopy(tool_schema)
+                        key = "summary" if tool["name"] == "propose_scene_plan" else "body"
+                        tool_schema["properties"][key]["maxLength"] = 500
+                        tool_schema["properties"][key]["description"] = "约200字简述；完整规则与证据由应用自动附加，不复写全部JSON。"
+                    branches.append({"type":"object", "properties":{"kind":{"const":"call"}, "tool":{"const":tool["name"]},
+                                    "arguments":tool_schema}, "required":["kind","tool","arguments"], "additionalProperties":False})
+                for kind in contract["kinds"]:
+                    if kind == "call":
+                        continue
+                    props = {"kind":{"const":kind}, "answer":{"type":"string", "maxLength":400, "description":"用约200字交接关键事实和证据ID，完整报告由应用生成。"}}
+                    required = ["kind", "answer"]
+                    if kind == "delegate":
+                        props["specialist"] = {"enum":contract["roles"]}
+                        required.append("specialist")
+                    branches.append({"type":"object", "properties":props, "required":required, "additionalProperties":False})
+                schema = {"anyOf":branches}
+            payload = {**context, "response_schema": schema, "response_note": "只返回一个符合当前 decision_contract 的动作 JSON 对象"}
+            current_params = kwargs["request_params"]
+            if parameters.get("provider") == "lmstudio":
+                current_params = current_params.model_copy(update={"response_format":{"type":"json_schema", "json_schema":{"name":"agent_action", "schema":schema}}})
             for attempt in range(2):
-                raw = str(await target(json.dumps(payload, ensure_ascii=False)))
+                raw = str(await target.generate_str(json.dumps(payload, ensure_ascii=False), current_params))
                 text = raw.strip()
                 if text.startswith("```"):
                     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
@@ -106,5 +154,5 @@ prepare_record 只用于用户明确要求创建业务记录/处理单的任务�
                 except ValueError:
                     if attempt:
                         raise ValueError("模型连续返回不符合动作 JSON 协议的结果；未执行该动作") from None
-                    payload["protocol_error"] = "上次响应不符合协议，请依据 response_schema 返回 JSON；不要直接回答或声称完成。"
+                    payload["protocol_error"] = "上次响应不符合协议或被输出预算截断。只输出一个简短动作JSON；answer或body用100字以内，完整证据由应用生成。"
         yield decide

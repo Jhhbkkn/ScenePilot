@@ -1,0 +1,11 @@
+{
+  "provider": "LM Studio",
+  "model": "qwen/qwen3.5-9b",
+  "result": {
+    "status": "completed",
+    "score": 4,
+    "rationale": "实际计数结果与参考断言完全一致，且使用了分析表格的工具获取证据，满足统计数量任务要求。",
+    "model_usage": null
+  },
+  "note": "仅验证独立评分接口；不代表总体模型质量"
+}

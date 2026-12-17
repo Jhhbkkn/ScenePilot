@@ -28,3 +28,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t task-desk:test .
       - run: docker run --rm task-desk:test python -m pytest -q
+      - run: docker compose up -d --build --wait
+      - run: docker compose exec -T task-desk python -X utf8 -m assistant_app --data /tmp/scene-ci scene-eval
+      - run: docker compose restart simulator
+      - run: docker compose up -d --wait
+      - run: docker compose exec -T task-desk python -X utf8 -m assistant_app --data /tmp/scene-ci-restart scene-demo --approve --condition response_lost
+      - if: always()
+        run: docker compose down

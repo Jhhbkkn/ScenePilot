@@ -1,5 +1,7 @@
 # 架构与执行约束
 
+当前场景扩展参见 [ScenePilot 场景架构](SCENE_ARCHITECTURE.md)。本文保留通用资料与分析底座说明；场景任务使用独立 HTTP 仿真服务与可恢复的多动作子任务。本地模型接入参见 [LM Studio](LM_STUDIO.md)。
+
 ```mermaid
 flowchart TD
   UI[任务 / 数据 / 配置 / 评测页面] --> API[FastAPI]

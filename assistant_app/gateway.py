@@ -7,7 +7,7 @@ import sys
 from contextlib import AsyncExitStack
 
 from assistant_app.config import ROOT
-from assistant_app.tools import TOOL_INPUTS, ToolService
+from assistant_app.tools import SCENE_INPUTS, TOOL_INPUTS, ToolService
 
 
 class Gateway:
@@ -30,6 +30,9 @@ class Gateway:
             env = {**os.environ, "TASK_DESK_DATA": str(self.settings.data_dir),
                    "TASK_DESK_WORKSPACE": self.service.workspace, "TASK_DESK_TASK_ID": self.service.task_id,
                    "PYTHONIOENCODING": "utf-8"}
+            env["SCENEPILOT_SIMULATOR_URL"] = self.settings.simulator_url
+            env["SCENEPILOT_SIMULATOR_TOKEN"] = self.settings.simulator_token
+            env.pop("SCENEPILOT_SIMULATOR_ADMIN_TOKEN", None)
             params = StdioServerParameters(command=sys.executable, args=["-m", "assistant_app.mcp_server"], cwd=str(ROOT), env=env)
             streams = await self.stack.enter_async_context(stdio_client(params))
             self.session = await self.stack.enter_async_context(ClientSession(*streams))
@@ -58,4 +61,6 @@ class Gateway:
                     return structured
                 text = "".join(getattr(c, "text", "") for c in result.content)
                 return json.loads(text)
+            if tool in SCENE_INPUTS:
+                return await asyncio.to_thread(self.service.call, tool, args)
             return self.service.call(tool, args)

@@ -160,7 +160,7 @@ def load_cases(store, workspace, suite):
         return json.loads((ROOT / "eval" / "assistant_cases.json").read_text(encoding="utf-8"))
     cases = []
     for case in store.list("bad_case", workspace):
-        if case["status"] == "approved":
+        if case["status"] == "approved" and not case["request"].get("scene"):
             cases.append({"id": case["id"], "category": "bad_case", "input": {"kind": "task", "request": case["request"],
                           "approve": case.get("approve", False),
                           "change_draft": case.get("change_draft"),

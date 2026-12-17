@@ -8,9 +8,31 @@ services:
         required: false
     environment:
       TASK_DESK_DATA: /app/var
+      SCENEPILOT_SIMULATOR_URL: http://simulator:8766
+      SCENEPILOT_SIMULATOR_TOKEN: ${SCENEPILOT_SIMULATOR_TOKEN:-scenepilot-local-development}
+      SCENEPILOT_SIMULATOR_ADMIN_TOKEN: ${SCENEPILOT_SIMULATOR_ADMIN_TOKEN:-scenepilot-admin-development}
+    depends_on:
+      simulator:
+        condition: service_healthy
     volumes:
       - task-desk-data:/app/var
     init: true
     restart: unless-stopped
+  simulator:
+    build: .
+    command: ["python", "-m", "assistant_app", "--data", "/app/var", "simulator", "--host", "0.0.0.0", "--port", "8766"]
+    environment:
+      SCENEPILOT_SIMULATOR_TOKEN: ${SCENEPILOT_SIMULATOR_TOKEN:-scenepilot-local-development}
+      SCENEPILOT_SIMULATOR_ADMIN_TOKEN: ${SCENEPILOT_SIMULATOR_ADMIN_TOKEN:-scenepilot-admin-development}
+    volumes:
+      - scene-simulator-data:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+    init: true
+    restart: unless-stopped
 volumes:
   task-desk-data:
+  scene-simulator-data:

@@ -9,6 +9,8 @@ from pydantic import Field
 from assistant_app.assets import Assets, analyze_table
 from assistant_app.models import Draft, StrictModel, digest
 from assistant_app.store import Store
+from assistant_app.config import Settings
+from assistant_app.scene.tools import SCENE_INPUTS, SCENE_DESCRIPTIONS, SCENE_OUTPUT_FIELDS, SceneTools
 
 
 class Empty(StrictModel):
@@ -32,7 +34,9 @@ class TableArgs(StrictModel):
     asset_id: str
     group_by: str | None = None
     value_column: str | None = None
-    filters: list[dict] = Field(default_factory=list, max_length=10)
+    filters: list[dict] = Field(default_factory=list, max_length=10, description="不筛选时传 []；每条筛选必须包含 column/op/value。",
+        json_schema_extra={"items":{"type":"object", "properties":{"column":{"type":"string"}, "op":{"enum":["eq","contains","gt","gte","lt","lte"]},
+                                                     "value":{"type":["string","number","boolean","null"]}}, "required":["column","op","value"], "additionalProperties":False}})
 
 
 class LogArgs(StrictModel):
@@ -62,6 +66,9 @@ OUTPUT_FIELDS = {
     "submit_record": {"id": "string", "title": "string", "body": "string"},
     "list_records": {"records": "array"},
 }
+TOOL_INPUTS.update({name: Empty if schema is None else Draft if schema == "draft" else schema for name, schema in SCENE_INPUTS.items()})
+TOOL_DESCRIPTIONS.update(SCENE_DESCRIPTIONS)
+OUTPUT_FIELDS.update(SCENE_OUTPUT_FIELDS)
 
 
 def log_analysis(log):
@@ -81,9 +88,10 @@ def log_analysis(log):
 
 
 class ToolService:
-    def __init__(self, store: Store, root: Path, workspace: str, task_id: str):
+    def __init__(self, store: Store, root: Path, workspace: str, task_id: str, settings=None):
         self.store, self.workspace, self.task_id = store, workspace, task_id
         self.assets = Assets(store, root / "assets")
+        self.settings = settings or Settings.from_env()
 
     def task(self):
         return self.store.get("task", self.task_id, self.workspace)
@@ -93,7 +101,7 @@ class ToolService:
         return [{"name": k, "description": TOOL_DESCRIPTIONS[k], "input_schema": v.model_json_schema(),
                  "output_schema": {"type": "object", "required": list(OUTPUT_FIELDS[k]),
                                    "properties": {field: {"type": type_} for field, type_ in OUTPUT_FIELDS[k].items()}},
-                 "effect": "write" if k == "submit_record" else "draft" if k == "prepare_record" else "read",
+                 "effect": "write" if k in ("submit_record", "create_issue", "prepare_scene", "inject_fixture_event") else "draft" if k in ("prepare_record", "prepare_issue") else "read",
                  "scope": "current_task_and_selected_asset_snapshots"} for k, v in TOOL_INPUTS.items() if k in allowed]
 
     def call(self, name, arguments):
@@ -103,7 +111,8 @@ class ToolService:
         if name not in TOOL_INPUTS or name not in task["config"]["tools"]:
             raise PermissionError(f"tool_not_allowed:{name}")
         args = TOOL_INPUTS[name].model_validate(arguments).model_dump()
-        result = getattr(self, name)(**args)
+        target = SceneTools(self) if name in SCENE_INPUTS else self
+        result = getattr(target, name)(**args)
         types = {"string": str, "array": list, "integer": int, "object": dict, "boolean": bool}
         if not isinstance(result, dict) or any(field not in result or not isinstance(result[field], types[type_]) for field, type_ in OUTPUT_FIELDS[name].items()):
             raise ValueError("tool_output_contract_violation")

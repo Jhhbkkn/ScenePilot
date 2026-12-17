@@ -63,5 +63,62 @@ def list_records() -> dict:
     return service().call("list_records", {})
 
 
+@mcp.tool()
+def get_scene_config() -> dict:
+    """Read the bound scene's rules and configuration, without hidden fault labels."""
+    return service().call("get_scene_config", {})
+
+
+@mcp.tool()
+def propose_scene_plan(summary: str) -> dict:
+    """Propose a version-bound isolated execution plan for one-time user approval."""
+    return service().call("propose_scene_plan", {"summary": summary})
+
+
+@mcp.tool()
+def prepare_scene() -> dict:
+    """Prepare only the approved isolated scene session."""
+    return service().call("prepare_scene", {})
+
+
+@mcp.tool()
+def inject_fixture_event(fixture_id: str) -> dict:
+    """Inject an approved registered synthetic event; no real device controls."""
+    return service().call("inject_fixture_event", {"fixture_id": fixture_id})
+
+
+@mcp.tool()
+def get_action_receipt(fixture_id: str = "registered_user_nearby") -> dict:
+    """Reconcile prepare, an injected fixture, or an observed industrial job."""
+    return service().call("get_action_receipt", {"fixture_id": fixture_id})
+
+
+@mcp.tool()
+def collect_scene_events(after: int = 0, limit: int = 100) -> dict:
+    """Collect scoped events with deduplication and resumable evidence cursor."""
+    return service().call("collect_scene_events", {"after": after, "limit": limit})
+
+
+@mcp.tool()
+def verify_event_contract() -> dict:
+    """Deterministically verify actual event and receipt evidence."""
+    return service().call("verify_event_contract", {})
+
+
+@mcp.tool()
+def prepare_issue(title: str, body: object) -> dict:
+    """Prepare an evidence-based issue requiring separate user approval."""
+    # MCP 1.8 parses JSON-looking argument strings; normalize before the stricter application schema.
+    if not isinstance(body, str):
+        body = __import__("json").dumps(body, ensure_ascii=False)
+    return service().call("prepare_issue", {"title": title, "body": body})
+
+
+@mcp.tool()
+def create_issue() -> dict:
+    """Create the exact user-approved issue, returning an idempotent receipt."""
+    return service().call("create_issue", {})
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

@@ -7,6 +7,7 @@ from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
+from assistant_app.scene.contracts import SceneRequest
 
 
 def now() -> str:
@@ -32,6 +33,7 @@ class TaskRequest(StrictModel):
     mode: Literal["offline", "model"] = "offline"
     transport: Literal["mcp", "direct"] = "mcp"
     options: dict[str, Any] = Field(default_factory=dict)
+    scene: SceneRequest | None = None
 
 
 class Step(StrictModel):
@@ -65,6 +67,8 @@ class Task(StrictModel):
     error: str | None = None
     model_usage: dict[str, Any] | None = None
     revision: int = 0
+    scene: dict[str, Any] | None = None
+    subtasks: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class Approval(StrictModel):

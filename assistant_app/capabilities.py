@@ -16,7 +16,7 @@ class AgentConfig(StrictModel):
     prompt: str
     skills: list[str]
     tools: list[str]
-    max_steps: int = Field(default=12, ge=1, le=20)
+    max_steps: int = Field(default=12, ge=1, le=40)
     allowed_asset_kinds: list[Literal["document", "table"]] = Field(default_factory=lambda: ["document", "table"])
     output_contract: str = "提供证据、计算口径、已完成与未完成事项；写入结果包含实际回执。"
     evaluation_categories: list[str] = Field(default_factory=list)
@@ -33,7 +33,8 @@ class Registry:
 
     def runtime_snapshot(self, id):
         config = self.snapshot(id)
-        config["specialists"] = {role: self.snapshot(name) for role, name in
+        prefix = "scene_" if id.startswith("scene_") else ""
+        config["specialists"] = {role: self.snapshot(prefix + name) for role, name in
                                  {"knowledge": "research", "analysis": "analyst", "execution": "executor"}.items()}
         config["version"] = digest({"base": config["version"], "specialists": {k: v["version"] for k, v in config["specialists"].items()}})
         return config
