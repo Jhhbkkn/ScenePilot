@@ -1,0 +1,49 @@
+{
+  "scope": "real_HA_software_system_and_project_owned_Qwen_adapter; software_lights_only",
+  "reports": {
+    "rule": {
+      "id": "eval_eea4b714d17f40ea90f65b74b5a51f1e",
+      "status": "completed",
+      "total": 26,
+      "judged": 18,
+      "verdict_counts": {
+        "PASS": 17,
+        "NOT_APPLICABLE": 8,
+        "FAIL": 1
+      },
+      "duration_ms": 10211,
+      "harness_version": "ab5a11e0039857f374e36b4332eca1ae2591b03ee4225a0f5d75ecf2fe5e519b"
+    },
+    "model": {
+      "id": "eval_caad33dd36cd415aa5ffa15a0c647c07",
+      "status": "completed",
+      "total": 26,
+      "judged": 26,
+      "verdict_counts": {
+        "PASS": 25,
+        "FAIL": 1
+      },
+      "duration_ms": 156146,
+      "harness_version": "ab5a11e0039857f374e36b4332eca1ae2591b03ee4225a0f5d75ecf2fe5e519b"
+    }
+  },
+  "regression": {
+    "workspace": "ha-acceptance",
+    "case_id": "case_d132f6dbfa2643e399a7205fd2bd24c3",
+    "replayed": 2,
+    "verdict": "FAIL in both replays, injected fault correctly reproduced",
+    "comparison": {
+      "comparable": true,
+      "left": "eval_499d098406af4121acda678e7d7ec97a",
+      "right": "eval_9a17a86cb5744d76842640cc0969fa6a",
+      "reason": "固定环境与用例集，允许显式Prompt版本变化",
+      "prompt_versions": [
+        "35b4ef2570422d84a777d056597e42b627454edd0d449b2c65151b1f72145a1b",
+        "35b4ef2570422d84a777d056597e42b627454edd0d449b2c65151b1f72145a1b"
+      ],
+      "accuracy_delta": 0.0,
+      "changes": []
+    },
+    "review_kind": "automated_acceptance_not_human_annotation"
+  }
+}

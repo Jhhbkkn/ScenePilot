@@ -17,6 +17,18 @@
 
 [开发计划](docs/DEVELOPMENT_PLAN.md) · [场景架构](docs/SCENE_ARCHITECTURE.md) · [LM Studio 配置与验证](docs/LM_STUDIO.md)
 
+## 外部助手测试与回归
+
+ScenePilot 已接入独立运行的 Home Assistant，对原生规则助手和项目自建的本地 Qwen Conversation 适配器执行中文任务测试。通过真实 HTTP/WebSocket 采集软件灯光实体的状态与事件，支持故障注入、证据不足判定、Bad Case 审核、隔离复跑与报告比较。
+
+已部署的本机实验环境可通过下列命令启动，运行环境与日志统一位于 D 盘：
+
+```powershell
+.\.venv-workbench\Scripts\python.exe integrations/home_assistant/start_lab.py
+```
+
+打开 `http://127.0.0.1:8767` 的“评测与回归”。[运行说明](integrations/home_assistant/README.md) · [完整实测与边界](docs/HA_ASSIST_VALIDATION.md)。测试设备为软件实体，断流与故障均明确标注；审核验收记录不称为人工标注。
+
 ## 本地运行
 
 使用 Python 3.13，在 PowerShell 执行：

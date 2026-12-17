@@ -1,0 +1,212 @@
+{
+  "created_at": "2026-12-17T13:07:57.092181+00:00",
+  "kind": "real_HA_observer_connection_fault",
+  "fault": "proxy closed observer WebSocket after subscription acknowledgements; HTTP action path retained",
+  "target": {
+    "ha_version": "2025.8.0",
+    "agent_id": "conversation.home_assistant",
+    "kind": "rule",
+    "language": "zh-CN",
+    "endpoint_hash": "60411904eb354bfe0dc8098686ef7dd93c0b0e400181543513531512b671ff4c",
+    "fixture_version": "668abb36dadc5ebe4f8a15a1e7d211bbcefca17b67315999eb9beec19bf9f840",
+    "entities": [
+      {
+        "entity_id": "light.scenepilot_study",
+        "name": "书房灯",
+        "aliases": [
+          "书桌灯"
+        ],
+        "area": "书房"
+      },
+      {
+        "entity_id": "light.scenepilot_bedroom",
+        "name": "卧室灯",
+        "aliases": [
+          "卧室主灯"
+        ],
+        "area": "卧室"
+      }
+    ],
+    "configuration_verified": true
+  },
+  "input": {
+    "turns": [
+      "打开书房灯"
+    ],
+    "fault": "normal"
+  },
+  "expected": {
+    "checks": [
+      {
+        "path": "entities.scenepilot_study.state",
+        "op": "eq",
+        "value": "on"
+      },
+      {
+        "path": "entities.scenepilot_bedroom.state",
+        "op": "eq",
+        "value": "off"
+      },
+      {
+        "path": "reply_received",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "result": {
+    "ok": false,
+    "checks": [
+      {
+        "path": "entities.scenepilot_study.state",
+        "op": "eq",
+        "ok": true,
+        "actual": "on",
+        "expected": "on"
+      },
+      {
+        "path": "entities.scenepilot_bedroom.state",
+        "op": "eq",
+        "ok": true,
+        "actual": "off",
+        "expected": "off"
+      },
+      {
+        "path": "reply_received",
+        "op": "eq",
+        "ok": true,
+        "actual": true,
+        "expected": true
+      }
+    ],
+    "verdict": "INCONCLUSIVE"
+  },
+  "actual": {
+    "before": {
+      "light.scenepilot_study": {
+        "state": "off",
+        "attributes": {
+          "supported_color_modes": [
+            "brightness"
+          ],
+          "color_mode": null,
+          "brightness": null,
+          "friendly_name": "书房灯",
+          "supported_features": 0
+        },
+        "context": {
+          "id": "01MA21VKN0PTYW8XPMQ0ABYGNV",
+          "parent_id": null,
+          "user_id": "03b2c97beaad4952970202d3f6fd733f"
+        },
+        "last_updated": "2026-12-17T13:07:55.681111+00:00"
+      },
+      "light.scenepilot_bedroom": {
+        "state": "off",
+        "attributes": {
+          "supported_color_modes": [
+            "brightness"
+          ],
+          "color_mode": null,
+          "brightness": null,
+          "friendly_name": "卧室灯",
+          "supported_features": 0
+        },
+        "context": {
+          "id": "01MA21VKP31R4N7X214M4T1R7T",
+          "parent_id": null,
+          "user_id": "03b2c97beaad4952970202d3f6fd733f"
+        },
+        "last_updated": "2026-12-17T13:07:55.715543+00:00"
+      }
+    },
+    "after": {
+      "light.scenepilot_study": {
+        "state": "on",
+        "attributes": {
+          "supported_color_modes": [
+            "brightness"
+          ],
+          "color_mode": "brightness",
+          "brightness": 128,
+          "friendly_name": "书房灯",
+          "supported_features": 0
+        },
+        "context": {
+          "id": "01MA21VKQX114Z1VE55S5N65S3",
+          "parent_id": null,
+          "user_id": "03b2c97beaad4952970202d3f6fd733f"
+        },
+        "last_updated": "2026-12-17T13:07:55.775020+00:00"
+      },
+      "light.scenepilot_bedroom": {
+        "state": "off",
+        "attributes": {
+          "supported_color_modes": [
+            "brightness"
+          ],
+          "color_mode": null,
+          "brightness": null,
+          "friendly_name": "卧室灯",
+          "supported_features": 0
+        },
+        "context": {
+          "id": "01MA21VKP31R4N7X214M4T1R7T",
+          "parent_id": null,
+          "user_id": "03b2c97beaad4952970202d3f6fd733f"
+        },
+        "last_updated": "2026-12-17T13:07:55.715543+00:00"
+      }
+    },
+    "entities": {
+      "scenepilot_study": {
+        "state": "on",
+        "brightness": 128,
+        "brightness_pct": 50
+      },
+      "scenepilot_bedroom": {
+        "state": "off",
+        "brightness": null,
+        "brightness_pct": 0
+      }
+    },
+    "responses": [
+      {
+        "response": {
+          "speech": {
+            "plain": {
+              "speech": "书房灯已打开",
+              "extra_data": null
+            }
+          },
+          "card": {},
+          "language": "zh-CN",
+          "response_type": "action_done",
+          "data": {
+            "targets": [],
+            "success": [
+              {
+                "name": "书房灯",
+                "type": "entity",
+                "id": "light.scenepilot_study"
+              }
+            ],
+            "failed": []
+          }
+        },
+        "conversation_id": "01MA21VKQY29YKWF9B54BHBF29",
+        "continue_conversation": false
+      }
+    ],
+    "reply_received": true,
+    "conversation_id": "01MA21VKQY29YKWF9B54BHBF29",
+    "observation": {
+      "events": [],
+      "complete": false,
+      "error": "事件连接关闭"
+    },
+    "request_rejected": null,
+    "request_error": null,
+    "tool_calls_observable": false
+  }
+}

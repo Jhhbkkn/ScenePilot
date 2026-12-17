@@ -24,3 +24,6 @@ eval/last_run.json
 
 # 模型相关
 *.gguf
+
+# Local browser QA profiles and artifacts
+output/playwright/

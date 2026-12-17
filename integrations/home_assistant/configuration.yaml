@@ -1,0 +1,36 @@
+# Dedicated software test instance; no physical devices are connected.
+homeassistant:
+  name: ScenePilot Assist Lab
+  latitude: 0
+  longitude: 0
+  elevation: 0
+  unit_system: metric
+  time_zone: Asia/Shanghai
+  language: zh-Hans
+http:
+  server_host: 0.0.0.0
+  server_port: 8123
+api:
+websocket_api:
+frontend:
+onboarding:
+config:
+conversation:
+history:
+recorder:
+  purge_keep_days: 2
+input_boolean:
+  scenepilot_device_offline:
+    name: 测试设备离线控制
+    initial: false
+  scenepilot_ignore_command:
+    name: 测试动作无效果控制
+    initial: false
+light:
+  - platform: scenepilot_fixture
+scenepilot_fixture:
+scenepilot_qwen:
+  base_url: !secret lm_studio_url
+  model: qwen/qwen3.5-9b
+logger:
+  default: warning

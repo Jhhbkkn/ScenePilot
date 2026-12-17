@@ -1,0 +1,7 @@
+# Independent Linux Python 3.13 environment, not ScenePilot's application venv.
+homeassistant==2025.8.0
+# aiodns 3.5.0 uses APIs removed in pycares 5; retain compatible upstream packages.
+pycares==4.9.0
+hassil==2.2.3
+home-assistant-intents==2025.7.30
+home-assistant-frontend==20250806.0

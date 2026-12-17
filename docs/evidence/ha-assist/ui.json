@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-12-17T13:05:22.527Z",
+  "browser": "existing Chrome; isolated D-drive profile",
+  "unhandled_script_errors": [],
+  "checks": {
+    "ha_and_generic_modes": true,
+    "workspace_target_preserved": true,
+    "no_post_without_plan_confirmation": true,
+    "empty_regression_rejected": 422,
+    "review_evidence_visible": true,
+    "comparison_comparable": true,
+    "comparison_delta": 0,
+    "rule_metrics": {
+      "total": 26,
+      "judged": 18,
+      "passed": 17
+    },
+    "qwen_metrics": {
+      "total": 26,
+      "judged": 26,
+      "passed": 25
+    },
+    "desktop_width": 1600,
+    "desktop_scroll_width": 1600,
+    "mobile": {
+      "width": 390,
+      "scrollWidth": 390
+    }
+  },
+  "screenshots": [
+    "workbench.png",
+    "review.png"
+  ]
+}

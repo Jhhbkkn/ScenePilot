@@ -16,7 +16,7 @@ from pydantic import ValidationError
 from assistant_app import __version__
 from assistant_app.assets import Assets, MAX_BYTES
 from assistant_app.config import ROOT, Settings
-from assistant_app.models import Approval, BadCaseInput, Draft, ReviewInput, Supplement, TaskRequest, digest, now, uid
+from assistant_app.models import Approval, BadCaseInput, Draft, HABadCaseInput, ReviewInput, Supplement, TaskRequest, digest, now, uid
 from assistant_app.runtime import TaskManager, redact
 from assistant_app.store import Conflict, Store
 from assistant_app.scene.contracts import EnvironmentInput, ReadyInput, ScenePlanEdit, scene_spec
@@ -67,6 +67,7 @@ def create_app(settings: Settings | None = None):
             app.state.manager = TaskManager(app.state.store, settings)
             app.state.assets = Assets(app.state.store, settings.data_dir / "assets")
             app.state.jobs = set()
+            app.state.evaluation_jobs = {}
             yield
             for job in app.state.jobs:
                 job.cancel()
@@ -284,10 +285,26 @@ def create_app(settings: Settings | None = None):
         validate_expected(body.expected)
 
         def update(case):
+            if case.get("origin") == "ha_assist":
+                from assistant_app.ha_assist.evaluation import validate_case
+                validate_case({"input": case["input"], "expected": body.expected})
             case["history"].append({"at": now(), "expected": case.get("expected"), "revision": case["revision"]})
             case.update(expected=body.expected, status="approved", review_note=body.note)
         value = request.app.state.store.mutate("bad_case", id, request.state.workspace, update)
         return {k: v for k, v in value.items() if k not in ("snapshots", "config")}
+
+    @app.post("/api/ha-assist/bad-cases", status_code=201)
+    async def ha_bad_case(body: HABadCaseInput, request: Request):
+        from assistant_app.ha_assist.evaluation import capture_bad_case
+        return capture_bad_case(request.app.state.store, request.state.workspace,
+                                body.report_id, body.case_id, body.note)
+
+    @app.get("/api/ha-assist/config")
+    async def ha_config():
+        from assistant_app.ha_assist.evaluation import settings_from_env
+        value = settings_from_env()
+        return {k: v for k, v in value.items() if k != "token"} | {"configured": bool(value["token"]),
+                "scope": "独立HA软件实体：书房灯、卧室灯；文本Conversation API"}
 
     @app.post("/api/evaluations", status_code=202)
     async def evaluate(request: Request):
@@ -295,14 +312,33 @@ def create_app(settings: Settings | None = None):
         if len(request.app.state.jobs) >= 1:
             raise Conflict("已有评测在运行，请等待当前评测结束")
         body = await request.json()
-        if body.get("suite") in ("scene", "scene_bad_cases"):
+        if body.get("suite") in ("ha_assist", "ha_assist_bad_cases"):
+            from assistant_app.ha_assist.evaluation import start_evaluation as start_ha_evaluation
+            value, job = start_ha_evaluation(request.app.state.store, settings, request.state.workspace, body)
+        elif body.get("suite") in ("scene", "scene_bad_cases"):
             from assistant_app.scene.evaluation import start_scene_evaluation
             value, job = start_scene_evaluation(request.app.state.store, settings, request.state.workspace, body)
         else:
             value, job = start_evaluation(request.app.state.store, settings, request.state.workspace, body)
         request.app.state.jobs.add(job)
         job.add_done_callback(request.app.state.jobs.discard)
+        request.app.state.evaluation_jobs[value["id"]] = job
+        job.add_done_callback(lambda done: request.app.state.evaluation_jobs.pop(value["id"], None))
         return value
+
+    @app.post("/api/evaluations/{id}/cancel")
+    async def cancel_evaluation(id: str, request: Request):
+        report = request.app.state.store.get("evaluation", id, request.state.workspace)
+        job = request.app.state.evaluation_jobs.get(id)
+        if job is not None:
+            job.cancel()
+            await asyncio.gather(job, return_exceptions=True)
+            current = request.app.state.store.get("evaluation", id, request.state.workspace)
+            if current["status"] == "running":
+                current = request.app.state.store.mutate("evaluation", id, request.state.workspace,
+                    lambda r: r.update(status="interrupted", error="评测在启动前已取消"))
+            return current
+        return report
 
     @app.get("/api/evaluations")
     async def evaluations(request: Request):
@@ -312,7 +348,11 @@ def create_app(settings: Settings | None = None):
     async def compare(left: str, right: str, request: Request):
         from assistant_app.evaluation import compare_reports
         store, workspace = request.app.state.store, request.state.workspace
-        return compare_reports(store.get("evaluation", left, workspace), store.get("evaluation", right, workspace))
+        before, after = store.get("evaluation", left, workspace), store.get("evaluation", right, workspace)
+        if before.get("origin") == "ha_assist" or after.get("origin") == "ha_assist":
+            from assistant_app.ha_assist.evaluation import compare_reports as compare_ha
+            return compare_ha(before, after)
+        return compare_reports(before, after)
 
     @app.get("/api/evaluations/{id}")
     async def evaluation(id: str, request: Request):

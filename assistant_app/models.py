@@ -93,3 +93,9 @@ class BadCaseInput(StrictModel):
 class ReviewInput(StrictModel):
     expected: dict[str, Any]
     note: str = Field(min_length=1, max_length=4000)
+
+
+class HABadCaseInput(StrictModel):
+    report_id: str = Field(min_length=1, max_length=100)
+    case_id: str = Field(min_length=1, max_length=100)
+    note: str = Field(min_length=1, max_length=4000)

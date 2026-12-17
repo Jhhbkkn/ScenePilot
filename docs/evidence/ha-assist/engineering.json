@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-17T13:10:15.720751+00:00",
+  "pytest": {
+    "command": ".venv-workbench/Scripts/python.exe -m pytest -q --basetemp var/pytest-final-ha",
+    "passed": 71,
+    "warnings": 3
+  },
+  "javascript_syntax": "passed",
+  "git_diff_check": "passed",
+  "credentials_scan": "no lab token or password in evidence JSON",
+  "storage": "D:/job/scenepilot-ha; D:/job/fast-agent/var; D:/job/fast-agent/output/playwright",
+  "target_runtime": {
+    "version": "2025.8.0",
+    "state": "RUNNING",
+    "language": "zh-Hans",
+    "recovery_mode": false,
+    "safe_mode": false
+  }
+}

@@ -1,0 +1,1 @@
+{"domain":"scenepilot_qwen","name":"ScenePilot local Qwen conversation test target","version":"1.0.0","documentation":"https://gitee.com/pan-xiaochen1130/fast-agent","dependencies":["conversation","http","light"],"requirements":[],"codeowners":[]}

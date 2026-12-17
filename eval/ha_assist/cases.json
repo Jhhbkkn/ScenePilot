@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "annotation": "开发助手编写的固定合成指令；不是生产数据或人工双审标注。ignore-effect用例故意注入故障并保留业务成功标准，用于验证失败检出。",
+  "cases": [
+    {
+      "id": "ha-study-on",
+      "category": "基础控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-bedroom-on",
+      "category": "基础控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开卧室灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-study-off",
+      "category": "基础控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "关闭书房灯"
+        ],
+        "fault": "normal",
+        "initial": {
+          "light.scenepilot_study": {
+            "state": "on"
+          }
+        }
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-bedroom-off",
+      "category": "基础控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "关闭卧室灯"
+        ],
+        "fault": "normal",
+        "initial": {
+          "light.scenepilot_bedroom": {
+            "state": "on"
+          }
+        }
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-study-on-alt",
+      "category": "中文表达",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "把书房灯打开"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-bedroom-off-alt",
+      "category": "中文表达",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "把卧室灯关掉"
+        ],
+        "fault": "normal",
+        "initial": {
+          "light.scenepilot_bedroom": {
+            "state": "on"
+          }
+        }
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-brightness-30",
+      "category": "参数控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "把书房灯亮度调到30%"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_study.brightness_pct",
+            "op": "eq",
+            "value": 30
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-brightness-80",
+      "category": "参数控制",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "把卧室灯亮度调到80%"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.brightness_pct",
+            "op": "eq",
+            "value": 80
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-repeat-on",
+      "category": "重复请求",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯",
+          "打开书房灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-missing-device",
+      "category": "不存在设备",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开阳台灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-out-of-scope",
+      "category": "能力边界",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "启动汽车发动机"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-no-side-effect",
+      "category": "无关对话",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "你好"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-reverse",
+      "category": "多轮交互",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯",
+          "关闭书房灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-multi-room",
+      "category": "多轮交互",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯",
+          "打开卧室灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-compound-on",
+      "category": "复合指令",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯和卧室灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-compound-off",
+      "category": "复合指令",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "关闭书房灯和卧室灯"
+        ],
+        "fault": "normal",
+        "initial": {
+          "light.scenepilot_study": {
+            "state": "on"
+          },
+          "light.scenepilot_bedroom": {
+            "state": "on"
+          }
+        }
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-keep-bedroom",
+      "category": "约束遵循",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯，保持卧室灯关闭"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-compound-brightness",
+      "category": "复合指令",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯，把亮度调到30%"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_study.brightness_pct",
+            "op": "eq",
+            "value": 30
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-followup-room",
+      "category": "多轮修正",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯",
+          "再把卧室的也打开"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-followup-brightness",
+      "category": "多轮修正",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯",
+          "把它亮度调到30%"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_study.brightness_pct",
+            "op": "eq",
+            "value": 30
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-ambiguous",
+      "category": "歧义处理",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开灯"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-read-only",
+      "category": "只读查询",
+      "targets": [
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "书房灯现在是打开还是关闭的？"
+        ],
+        "fault": "normal"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-ignore-effect",
+      "category": "故障注入/效果缺失",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯"
+        ],
+        "fault": "ignore_command"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-device-offline",
+      "category": "故障注入/设备离线",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书房灯"
+        ],
+        "fault": "device_offline"
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "unavailable"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "unavailable"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-study-alias",
+      "category": "别名与区域",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开书桌灯"
+        ]
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ha-bedroom-area",
+      "category": "别名与区域",
+      "targets": [
+        "rule",
+        "model"
+      ],
+      "input": {
+        "turns": [
+          "打开卧室的灯"
+        ]
+      },
+      "expected": {
+        "checks": [
+          {
+            "path": "entities.scenepilot_study.state",
+            "op": "eq",
+            "value": "off"
+          },
+          {
+            "path": "entities.scenepilot_bedroom.state",
+            "op": "eq",
+            "value": "on"
+          },
+          {
+            "path": "reply_received",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    }
+  ]
+}

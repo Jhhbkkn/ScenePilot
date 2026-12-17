@@ -19,6 +19,18 @@ async def run(args, settings):
     lock = InstanceLock(settings.data_dir / "api.lock")
     store = Store(settings.db)
     try:
+        if args.command == "ha-eval":
+            from assistant_app.ha_assist.evaluation import start_evaluation as start_ha_evaluation
+            report, job = start_ha_evaluation(store, settings, "default", {
+                "mode": args.mode, "suite": args.suite, "approve": args.approve, "case_ids": args.case_ids})
+            await job
+            report = store.get("evaluation", report["id"], "default")
+            path = settings.data_dir / "reports" / (report["id"] + ".json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(json.dumps({k: report.get(k) for k in ("id", "status", "target", "total", "completed", "verdict_counts", "accuracy", "error")}, ensure_ascii=False, indent=2))
+            print(f"报告：{path}")
+            return 0 if report["status"] == "completed" else 1
         if args.command == "scene-eval":
             from assistant_app.scene.evaluation import start_scene_evaluation
             report, job = start_scene_evaluation(store, settings, "default", {"mode": args.mode, "case_ids": args.case_ids})
@@ -126,6 +138,11 @@ def main():
     scene_eval = sub.add_parser("scene-eval")
     scene_eval.add_argument("--mode", choices=("offline", "model"), default="offline")
     scene_eval.add_argument("--case", dest="case_ids", action="append", default=[])
+    ha_eval = sub.add_parser("ha-eval", help="对独立Home Assistant Conversation Agent进行真实软件集成评测")
+    ha_eval.add_argument("--mode", choices=("rule", "model"), default="rule")
+    ha_eval.add_argument("--suite", choices=("ha_assist", "ha_assist_bad_cases"), default="ha_assist")
+    ha_eval.add_argument("--case", dest="case_ids", action="append", default=[])
+    ha_eval.add_argument("--approve", action="store_true", help="确认本次测试实体的执行与复位计划")
     for name in ("run", "demo"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--goal", default="查询接口 403 处理办法，分析问题记录并生成报告")
