@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 
 from assistant_app.assets import Assets
@@ -104,6 +105,10 @@ def main():
     serve = sub.add_parser("serve")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
+    retrieval = sub.add_parser("retrieval-eval", help="真实本地 embedding 的中文检索固定集测量")
+    retrieval.add_argument("--base-url", default="http://127.0.0.1:1234/v1")
+    retrieval.add_argument("--model", default="text-embedding-nomic-embed-text-v1.5")
+    retrieval.add_argument("--output", type=Path, default=ROOT/"var"/"retrieval-zh.json")
     simulator = sub.add_parser("simulator")
     simulator.add_argument("--host", default="127.0.0.1")
     simulator.add_argument("--port", type=int, default=8766)
@@ -143,7 +148,16 @@ def main():
     settings = Settings.from_env()
     if args.data:
         settings.data_dir = args.data.resolve()
-    if args.command == "simulator":
+    if args.command == "retrieval-eval":
+        from assistant_app.retrieval_evaluation import run_benchmark, markdown_report
+        report = run_benchmark(args.base_url,args.model)
+        args.output.parent.mkdir(parents=True,exist_ok=True)
+        args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        dataset_link = os.path.relpath(ROOT/"eval"/"retrieval_zh"/"README.md",args.output.parent).replace("\\","/")
+        args.output.with_suffix(".md").write_text(markdown_report(report,args.output.name,dataset_link),encoding="utf-8")
+        print(json.dumps({k:v["summary"] for k,v in report["methods"].items()},ensure_ascii=False,indent=2))
+        print(f"报告：{args.output}")
+    elif args.command == "simulator":
         import uvicorn
         from assistant_app.scene.simulator import create_app
         from assistant_app.api import InstanceLock

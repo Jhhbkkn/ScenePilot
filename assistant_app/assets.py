@@ -150,7 +150,19 @@ class Assets:
                 vector = embeddings.embed([query])[0]
             except Exception as exc:
                 warning = "embedding unavailable; lexical fallback: " + type(exc).__name__
+        citations, rank_warning = self.rank(assets, query, limit, vector, {a["id"] for a in eligible})
+        return {"query": query, "method": "hybrid" if vector is not None else "lexical", "warning": warning or rank_warning,
+                "citations": citations, "evidence_status": "FOUND" if citations else "INSUFFICIENT"}
+
+    @staticmethod
+    def rank(assets, query, limit=5, vector=None, eligible_ids=None, vector_only=False):
+        """Shared production ranking kernel; offline evaluation supplies cached real embeddings.
+
+        vector_only is an evaluation ablation, not a new model-controlled runtime option.
+        """
         terms = Counter(tokens(query))
+        eligible_ids = {a["id"] for a in assets} if eligible_ids is None else eligible_ids
+        warning = None
         results = []
         for asset in assets:
             for index, chunk in enumerate(asset["chunks"]):
@@ -158,7 +170,9 @@ class Assets:
                 score = sum(min(n, chunk_terms[t]) for t, n in terms.items()) / math.sqrt(max(1, sum(chunk_terms.values())))
                 if query.strip() and query.casefold().strip() in chunk["text"].casefold():
                     score += 2
-                if vector is not None and asset in eligible:
+                if vector_only:
+                    score = 0
+                if vector is not None and asset["id"] in eligible_ids:
                     try:
                         score += max(0, embeddings.cosine(vector, asset["vectors"][index]) - 0.3)
                     except ValueError:
@@ -166,9 +180,7 @@ class Assets:
                 if score > 0:
                     results.append({"asset_id": asset["id"], "version": asset["version"], "name": asset["name"],
                                     "chunk_id": chunk["id"], "location": chunk["location"], "quote": chunk["text"], "score": round(score, 4)})
-        return {"query": query, "method": "hybrid" if vector is not None else "lexical", "warning": warning,
-                "citations": sorted(results, key=lambda r: (-r["score"], r["chunk_id"]))[:limit],
-                "evidence_status": "FOUND" if results else "INSUFFICIENT"}
+        return sorted(results, key=lambda r: (-r["score"], r["chunk_id"]))[:limit], warning
 
 
 def analyze_table(asset, group_by=None, value_column=None, filters=None):

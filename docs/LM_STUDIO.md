@@ -55,8 +55,8 @@ $env:TASK_DESK_EMBEDDING_BASE_URL='http://127.0.0.1:1234/v1'
 $env:TASK_DESK_EMBEDDING_MODEL='text-embedding-nomic-embed-text-v1.5'
 ```
 
-然后重新导入资料生成向量。默认关键词检索继续可用。接口连通不代表已测得召回率提升；中文检索质量需另建标注集评估。已有资料是否含向量、实际检索方式与降级原因以工具结果为准。
+然后重新导入资料生成向量。默认关键词检索继续可用。[中文检索质量实测](RETRIEVAL_EVALUATION.md)已使用26份自建语料、72条中文查询对比五种方法：当前 Nomic 纯向量 Recall@5 为56.25%，关键词为95.31%，当前混合为94.53%；加推荐前缀的纯向量为59.38%。因此不将混合或纯向量设为默认。已有资料是否含向量、实际检索方式与降级原因以工具结果为准。
 
-容器访问宿主机 LM Studio 需使用可达的地址（如 Docker Desktop 的 `host.docker.internal`）及正确网络绑定；本机默认只监听 127.0.0.1，不能直接把容器内 127.0.0.1 当作宿主机。容器联调另行验证。
+容器已移出开发验收范围。如自行使用可选容器配置，需另行处理容器到宿主机 LM Studio 的网络连接；容器内 127.0.0.1 不能当作宿主机。
 
 接口依据：[LM Studio OpenAI 兼容接口](https://lmstudio.ai/docs/developer/openai-compat)。

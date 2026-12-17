@@ -50,7 +50,11 @@ generic:
 
 模型模式由 fast-agent 分别创建主助手与专长 Agent，选择结构化动作，再交给应用执行工具。离线模式是确定性演示，不具有自然语言规划能力，也不代表模型协作效果。
 
-默认关键词检索包含中文二元切词与来源引用。可配置 OpenAI 兼容 embedding 接口启用混合检索；索引/调用失败会明确记录关键词回退。本机 LM Studio 的 Nomic embedding 已验证接口和 768 维输出；未评估中文语义召回质量。详见 [配置与业务扩展](docs/EXTENDING.md)。
+默认关键词检索包含中文二元切词与来源引用。可显式配置 OpenAI 兼容 embedding 接口启用混合检索；索引/调用失败会记录关键词回退。[中文检索实测](docs/RETRIEVAL_EVALUATION.md)已覆盖26份自建语料、72条中文查询：关键词 / 当前Nomic纯向量 / 当前混合的 Recall@5 为95.31% / 56.25% / 94.53%。因此保留关键词默认；这些数字不代表生产检索质量。
+
+```powershell
+.\.venv-workbench\Scripts\python.exe -X utf8 -m assistant_app retrieval-eval --output var/retrieval-zh.json
+```
 
 ## 命令行演示与验证
 
@@ -78,7 +82,7 @@ Copy-Item .env.example .env
 docker compose up --build -d
 ```
 
-容器使用命名卷保存数据，默认只绑定本机。密钥通过 `.env` 的 `GENERIC_API_KEY` 注入；secrets 文件不进入镜像。修改宿主机配置后需要重建镜像。当前机器未安装 Docker，容器构建和 Linux 验证已配置到 CI，尚未在本机执行。
+本轮以本地运行交付，容器不属于开发验收项。上述 Compose 是可选部署配置，使用命名卷且只绑定本机；secrets 文件不进入镜像。容器 CI 仅手动触发，未将未实跑内容记为通过。日常运行请使用前文的本地双服务命令。
 
 服务按单实例、单用户设计，SQLite WAL + 单 worker，默认两条并发任务、最多 30 条排队/执行任务；fast-agent 0.2.x 模型会话在进程内串行。任务超时默认 300 秒，可用 `TASK_DESK_TASK_TIMEOUT` 调整。同一数据目录不能同时启动 CLI 和 API 实例。
 

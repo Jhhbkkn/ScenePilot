@@ -1,5 +1,5 @@
 name: checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   python:
     strategy:
@@ -23,6 +23,8 @@ jobs:
           name: regression-${{ matrix.os }}
           path: var/ci/reports/
   container:
+    # Optional deployment check; not part of the local delivery gate.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
